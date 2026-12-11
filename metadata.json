@@ -1,0 +1,6 @@
+{
+  "name": "BusFlowAI — Bengaluru BMTC Transit Intelligence",
+  "description": "Intelligent Passenger Flow and Emergency Bus Dispatch System for the Bengaluru BMTC transit network.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

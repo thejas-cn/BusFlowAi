@@ -1,0 +1,1337 @@
+{
+  "meta": {
+    "system": "BusFlowAI",
+    "city": "Bengaluru",
+    "operator": "BMTC",
+    "version": "1.0",
+    "capacity_formula": "Estimated Capacity = Bus Capacity - Current Passengers + Expected Passengers Getting Down",
+    "voting_policy": "Voting != a seat. Demand votes represent waiting demand; ticket & occupancy data estimate real capacity.",
+    "weather_api": "https://api.open-meteo.com/v1/forecast?latitude=12.9716&longitude=77.5946&current=temperature_2m,precipitation,rain,weather_code",
+    "default_depot_access": {
+      "authorized_emails": [
+        "bmtc.depot.official@gmail.com"
+      ],
+      "admin_setup_pin": "2026"
+    }
+  },
+  "stops": [
+    {
+      "id": "STP001",
+      "name": "KR Market",
+      "area": "City Market",
+      "lat": 12.9634,
+      "lng": 77.5772,
+      "waiting_demand": 70,
+      "demand_level": "Crowded",
+      "zone": "Central"
+    },
+    {
+      "id": "STP002",
+      "name": "National College Bus Stop",
+      "area": "Basavanagudi",
+      "lat": 12.9497,
+      "lng": 77.5728,
+      "waiting_demand": 28,
+      "demand_level": "Limited",
+      "zone": "South"
+    },
+    {
+      "id": "STP003",
+      "name": "Mahila Seva Samaja",
+      "area": "Basavanagudi",
+      "lat": 12.9568,
+      "lng": 77.5746,
+      "waiting_demand": 18,
+      "demand_level": "Low",
+      "zone": "South"
+    },
+    {
+      "id": "STP004",
+      "name": "Majestic (KBS)",
+      "area": "Gandhinagar",
+      "lat": 12.9767,
+      "lng": 77.5713,
+      "waiting_demand": 85,
+      "demand_level": "Crowded",
+      "zone": "Central"
+    },
+    {
+      "id": "STP005",
+      "name": "Lalbagh West Gate",
+      "area": "Basavanagudi",
+      "lat": 12.9492,
+      "lng": 77.5801,
+      "waiting_demand": 22,
+      "demand_level": "Limited",
+      "zone": "South"
+    },
+    {
+      "id": "STP006",
+      "name": "Jayanagar 4th Block TTMC",
+      "area": "Jayanagar",
+      "lat": 12.9279,
+      "lng": 77.5838,
+      "waiting_demand": 42,
+      "demand_level": "Limited",
+      "zone": "South"
+    },
+    {
+      "id": "STP007",
+      "name": "Banashankari TTMC",
+      "area": "Banashankari",
+      "lat": 12.9182,
+      "lng": 77.5736,
+      "waiting_demand": 58,
+      "demand_level": "Crowded",
+      "zone": "South"
+    },
+    {
+      "id": "STP008",
+      "name": "Chamrajpet",
+      "area": "Chamrajpet",
+      "lat": 12.9567,
+      "lng": 77.5632,
+      "waiting_demand": 20,
+      "demand_level": "Low",
+      "zone": "Central"
+    },
+    {
+      "id": "STP009",
+      "name": "Corporation Circle",
+      "area": "Sampangi Rama Nagar",
+      "lat": 12.9681,
+      "lng": 77.5867,
+      "waiting_demand": 35,
+      "demand_level": "Limited",
+      "zone": "Central"
+    },
+    {
+      "id": "STP010",
+      "name": "Shanthinagar TTMC",
+      "area": "Shanthinagar",
+      "lat": 12.9561,
+      "lng": 77.5924,
+      "waiting_demand": 48,
+      "demand_level": "Limited",
+      "zone": "Central"
+    },
+    {
+      "id": "STP011",
+      "name": "Shivajinagar Bus Stand",
+      "area": "Shivajinagar",
+      "lat": 12.9857,
+      "lng": 77.6057,
+      "waiting_demand": 64,
+      "demand_level": "Crowded",
+      "zone": "Central"
+    },
+    {
+      "id": "STP012",
+      "name": "MG Road Metro",
+      "area": "MG Road",
+      "lat": 12.9756,
+      "lng": 77.6066,
+      "waiting_demand": 30,
+      "demand_level": "Limited",
+      "zone": "Central"
+    },
+    {
+      "id": "STP013",
+      "name": "Richmond Circle",
+      "area": "Richmond Town",
+      "lat": 12.966,
+      "lng": 77.5993,
+      "waiting_demand": 19,
+      "demand_level": "Low",
+      "zone": "Central"
+    },
+    {
+      "id": "STP014",
+      "name": "Dairy Circle",
+      "area": "Adugodi",
+      "lat": 12.9395,
+      "lng": 77.601,
+      "waiting_demand": 32,
+      "demand_level": "Limited",
+      "zone": "South"
+    },
+    {
+      "id": "STP015",
+      "name": "Koramangala Water Tank",
+      "area": "Koramangala",
+      "lat": 12.9345,
+      "lng": 77.6266,
+      "waiting_demand": 44,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP016",
+      "name": "Koramangala Sony World",
+      "area": "Koramangala",
+      "lat": 12.9362,
+      "lng": 77.6277,
+      "waiting_demand": 38,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP017",
+      "name": "Silk Board Junction",
+      "area": "BTM / HSR",
+      "lat": 12.9172,
+      "lng": 77.6228,
+      "waiting_demand": 78,
+      "demand_level": "Crowded",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP018",
+      "name": "BTM Layout 2nd Stage",
+      "area": "BTM Layout",
+      "lat": 12.9166,
+      "lng": 77.6101,
+      "waiting_demand": 40,
+      "demand_level": "Limited",
+      "zone": "South"
+    },
+    {
+      "id": "STP019",
+      "name": "Jayadeva Hospital",
+      "area": "BTM / Jayanagar",
+      "lat": 12.9178,
+      "lng": 77.5994,
+      "waiting_demand": 52,
+      "demand_level": "Crowded",
+      "zone": "South"
+    },
+    {
+      "id": "STP020",
+      "name": "JP Nagar 6th Phase",
+      "area": "JP Nagar",
+      "lat": 12.9008,
+      "lng": 77.5794,
+      "waiting_demand": 26,
+      "demand_level": "Low",
+      "zone": "South"
+    },
+    {
+      "id": "STP021",
+      "name": "Bannerghatta Road (IIMB)",
+      "area": "Bilekahalli",
+      "lat": 12.8957,
+      "lng": 77.6018,
+      "waiting_demand": 34,
+      "demand_level": "Limited",
+      "zone": "South"
+    },
+    {
+      "id": "STP022",
+      "name": "Meenakshi Mall (Gottigere)",
+      "area": "Bannerghatta Rd",
+      "lat": 12.8705,
+      "lng": 77.5956,
+      "waiting_demand": 25,
+      "demand_level": "Low",
+      "zone": "South"
+    },
+    {
+      "id": "STP023",
+      "name": "HSR Layout BDA Complex",
+      "area": "HSR Layout",
+      "lat": 12.9121,
+      "lng": 77.6387,
+      "waiting_demand": 31,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP024",
+      "name": "Agara Junction",
+      "area": "HSR / ORR",
+      "lat": 12.9228,
+      "lng": 77.6499,
+      "waiting_demand": 37,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP025",
+      "name": "Bellandur Gate",
+      "area": "Bellandur",
+      "lat": 12.926,
+      "lng": 77.6762,
+      "waiting_demand": 55,
+      "demand_level": "Crowded",
+      "zone": "East"
+    },
+    {
+      "id": "STP026",
+      "name": "Ecospace / Iblur",
+      "area": "Bellandur ORR",
+      "lat": 12.9255,
+      "lng": 77.6815,
+      "waiting_demand": 62,
+      "demand_level": "Crowded",
+      "zone": "East"
+    },
+    {
+      "id": "STP027",
+      "name": "Marathahalli Bridge",
+      "area": "Marathahalli",
+      "lat": 12.9569,
+      "lng": 77.7011,
+      "waiting_demand": 74,
+      "demand_level": "Crowded",
+      "zone": "East"
+    },
+    {
+      "id": "STP028",
+      "name": "Kundalahalli Gate",
+      "area": "Brookefield",
+      "lat": 12.9571,
+      "lng": 77.7155,
+      "waiting_demand": 39,
+      "demand_level": "Limited",
+      "zone": "East"
+    },
+    {
+      "id": "STP029",
+      "name": "ITPL (Whitefield)",
+      "area": "Whitefield",
+      "lat": 12.985,
+      "lng": 77.7366,
+      "waiting_demand": 54,
+      "demand_level": "Crowded",
+      "zone": "East"
+    },
+    {
+      "id": "STP030",
+      "name": "Whitefield TTMC",
+      "area": "Whitefield",
+      "lat": 12.9718,
+      "lng": 77.7499,
+      "waiting_demand": 46,
+      "demand_level": "Limited",
+      "zone": "East"
+    },
+    {
+      "id": "STP031",
+      "name": "Kadugodi Bus Stand",
+      "area": "Kadugodi",
+      "lat": 12.9906,
+      "lng": 77.7604,
+      "waiting_demand": 29,
+      "demand_level": "Low",
+      "zone": "East"
+    },
+    {
+      "id": "STP032",
+      "name": "KR Puram Railway Station",
+      "area": "KR Puram",
+      "lat": 13.0007,
+      "lng": 77.6748,
+      "waiting_demand": 60,
+      "demand_level": "Crowded",
+      "zone": "East"
+    },
+    {
+      "id": "STP033",
+      "name": "Tin Factory",
+      "area": "Benniganahalli",
+      "lat": 12.9958,
+      "lng": 77.6693,
+      "waiting_demand": 72,
+      "demand_level": "Crowded",
+      "zone": "East"
+    },
+    {
+      "id": "STP034",
+      "name": "Indiranagar 100ft Rd",
+      "area": "Indiranagar",
+      "lat": 12.9784,
+      "lng": 77.6408,
+      "waiting_demand": 33,
+      "demand_level": "Limited",
+      "zone": "East"
+    },
+    {
+      "id": "STP035",
+      "name": "Domlur TTMC",
+      "area": "Domlur",
+      "lat": 12.9609,
+      "lng": 77.6387,
+      "waiting_demand": 27,
+      "demand_level": "Low",
+      "zone": "East"
+    },
+    {
+      "id": "STP036",
+      "name": "HAL Main Gate",
+      "area": "HAL",
+      "lat": 12.9592,
+      "lng": 77.6648,
+      "waiting_demand": 24,
+      "demand_level": "Low",
+      "zone": "East"
+    },
+    {
+      "id": "STP037",
+      "name": "Electronic City Phase 1",
+      "area": "Electronic City",
+      "lat": 12.8452,
+      "lng": 77.6602,
+      "waiting_demand": 68,
+      "demand_level": "Crowded",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP038",
+      "name": "Electronic City Phase 2",
+      "area": "Electronic City",
+      "lat": 12.8406,
+      "lng": 77.6764,
+      "waiting_demand": 41,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP039",
+      "name": "Bommanahalli",
+      "area": "Hosur Road",
+      "lat": 12.9016,
+      "lng": 77.6249,
+      "waiting_demand": 36,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP040",
+      "name": "Attibele Border",
+      "area": "Attibele",
+      "lat": 12.7793,
+      "lng": 77.7705,
+      "waiting_demand": 30,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    },
+    {
+      "id": "STP041",
+      "name": "Hebbal Flyover",
+      "area": "Hebbal",
+      "lat": 13.0358,
+      "lng": 77.597,
+      "waiting_demand": 75,
+      "demand_level": "Crowded",
+      "zone": "North"
+    },
+    {
+      "id": "STP042",
+      "name": "Mekhri Circle",
+      "area": "Sadashivanagar",
+      "lat": 13.0124,
+      "lng": 77.5847,
+      "waiting_demand": 34,
+      "demand_level": "Limited",
+      "zone": "North"
+    },
+    {
+      "id": "STP043",
+      "name": "Manyata Tech Park",
+      "area": "Nagavara",
+      "lat": 13.0457,
+      "lng": 77.62,
+      "waiting_demand": 59,
+      "demand_level": "Crowded",
+      "zone": "North"
+    },
+    {
+      "id": "STP044",
+      "name": "Kalyan Nagar (HRBR)",
+      "area": "Kalyan Nagar",
+      "lat": 13.0221,
+      "lng": 77.6403,
+      "waiting_demand": 28,
+      "demand_level": "Low",
+      "zone": "North-East"
+    },
+    {
+      "id": "STP045",
+      "name": "Yelahanka Old Town",
+      "area": "Yelahanka",
+      "lat": 13.1007,
+      "lng": 77.5963,
+      "waiting_demand": 45,
+      "demand_level": "Limited",
+      "zone": "North"
+    },
+    {
+      "id": "STP046",
+      "name": "Yelahanka New Town",
+      "area": "Yelahanka",
+      "lat": 13.0977,
+      "lng": 77.582,
+      "waiting_demand": 32,
+      "demand_level": "Limited",
+      "zone": "North"
+    },
+    {
+      "id": "STP047",
+      "name": "Kempegowda Intl Airport (KIA)",
+      "area": "Devanahalli",
+      "lat": 13.1986,
+      "lng": 77.7066,
+      "waiting_demand": 40,
+      "demand_level": "Limited",
+      "zone": "North"
+    },
+    {
+      "id": "STP048",
+      "name": "Yeshwanthpur TTMC",
+      "area": "Yeshwanthpur",
+      "lat": 13.0285,
+      "lng": 77.5462,
+      "waiting_demand": 61,
+      "demand_level": "Crowded",
+      "zone": "North-West"
+    },
+    {
+      "id": "STP049",
+      "name": "Malleshwaram 8th Cross",
+      "area": "Malleshwaram",
+      "lat": 13.0005,
+      "lng": 77.5701,
+      "waiting_demand": 27,
+      "demand_level": "Low",
+      "zone": "North-West"
+    },
+    {
+      "id": "STP050",
+      "name": "Rajajinagar Navrang",
+      "area": "Rajajinagar",
+      "lat": 12.999,
+      "lng": 77.554,
+      "waiting_demand": 23,
+      "demand_level": "Low",
+      "zone": "West"
+    },
+    {
+      "id": "STP051",
+      "name": "Vijayanagar TTMC",
+      "area": "Vijayanagar",
+      "lat": 12.9719,
+      "lng": 77.5327,
+      "waiting_demand": 50,
+      "demand_level": "Crowded",
+      "zone": "West"
+    },
+    {
+      "id": "STP052",
+      "name": "Mysore Road Satellite Bus Stand",
+      "area": "Byatarayanapura",
+      "lat": 12.9539,
+      "lng": 77.543,
+      "waiting_demand": 56,
+      "demand_level": "Crowded",
+      "zone": "West"
+    },
+    {
+      "id": "STP053",
+      "name": "Kengeri TTMC",
+      "area": "Kengeri",
+      "lat": 12.9141,
+      "lng": 77.4856,
+      "waiting_demand": 47,
+      "demand_level": "Limited",
+      "zone": "West"
+    },
+    {
+      "id": "STP054",
+      "name": "Peenya 2nd Stage",
+      "area": "Peenya",
+      "lat": 13.015,
+      "lng": 77.515,
+      "waiting_demand": 43,
+      "demand_level": "Limited",
+      "zone": "North-West"
+    },
+    {
+      "id": "STP055",
+      "name": "Jalahalli Cross",
+      "area": "Jalahalli",
+      "lat": 13.0402,
+      "lng": 77.5161,
+      "waiting_demand": 38,
+      "demand_level": "Limited",
+      "zone": "North-West"
+    },
+    {
+      "id": "STP056",
+      "name": "Sarjapur Road (Wipro Gate)",
+      "area": "Sarjapur Rd",
+      "lat": 12.9102,
+      "lng": 77.6844,
+      "waiting_demand": 49,
+      "demand_level": "Limited",
+      "zone": "South-East"
+    }
+  ],
+  "depots": [
+    {
+      "id": "DEP01",
+      "name": "Depot 7 - Subhashnagar (KR Market / Chamrajpet)",
+      "lat": 12.961,
+      "lng": 77.568,
+      "standby_buses": [
+        "BUS-24C",
+        "BUS-E01"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP02",
+      "name": "Depot 2 - Shanthinagar",
+      "lat": 12.9555,
+      "lng": 77.593,
+      "standby_buses": [
+        "BUS-E02"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP03",
+      "name": "Depot 4 - Jayanagar",
+      "lat": 12.927,
+      "lng": 77.5845,
+      "standby_buses": [
+        "BUS-E03"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP04",
+      "name": "Depot 13 - Kathriguppe (Banashankari)",
+      "lat": 12.9258,
+      "lng": 77.5554,
+      "standby_buses": [
+        "BUS-E04"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP05",
+      "name": "Depot 19 - Electronic City",
+      "lat": 12.848,
+      "lng": 77.658,
+      "standby_buses": [
+        "BUS-E05"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP06",
+      "name": "Depot 25 - HSR Layout",
+      "lat": 12.911,
+      "lng": 77.643,
+      "standby_buses": [
+        "BUS-E06"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP07",
+      "name": "Depot 17 - Whitefield",
+      "lat": 12.9712,
+      "lng": 77.751,
+      "standby_buses": [
+        "BUS-E07"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP08",
+      "name": "Depot 28 - Hebbal",
+      "lat": 13.038,
+      "lng": 77.594,
+      "standby_buses": [
+        "BUS-E08"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP09",
+      "name": "Depot 9 - Peenya",
+      "lat": 13.027,
+      "lng": 77.523,
+      "standby_buses": [
+        "BUS-E09"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    },
+    {
+      "id": "DEP10",
+      "name": "Depot 12 - Kengeri",
+      "lat": 12.9135,
+      "lng": 77.4865,
+      "standby_buses": [
+        "BUS-E10"
+      ],
+      "officer_email": "bmtc.depot.official@gmail.com"
+    }
+  ],
+  "routes": [
+    {
+      "route_id": "12A",
+      "name": "KR Market - Banashankari via National College",
+      "bus_type": "Ordinary",
+      "frequency_min": 8,
+      "stops": [
+        "STP001",
+        "STP003",
+        "STP002",
+        "STP006",
+        "STP007"
+      ]
+    },
+    {
+      "route_id": "15B",
+      "name": "KR Market - Jayanagar via Lalbagh & National College",
+      "bus_type": "Ordinary",
+      "frequency_min": 9,
+      "stops": [
+        "STP001",
+        "STP005",
+        "STP002",
+        "STP006",
+        "STP020"
+      ]
+    },
+    {
+      "route_id": "24C",
+      "name": "Depot Emergency Rapid Shuttle (KR Market Corridor)",
+      "bus_type": "Emergency Electric",
+      "frequency_min": 5,
+      "stops": [
+        "STP008",
+        "STP001",
+        "STP003",
+        "STP002",
+        "STP006"
+      ]
+    },
+    {
+      "route_id": "365J",
+      "name": "Majestic (KBS) - Jigani / Gottigere via National College",
+      "bus_type": "Ordinary",
+      "frequency_min": 10,
+      "stops": [
+        "STP004",
+        "STP001",
+        "STP002",
+        "STP006",
+        "STP019",
+        "STP021",
+        "STP022"
+      ]
+    },
+    {
+      "route_id": "13",
+      "name": "Shivajinagar - Banashankari via Jayanagar",
+      "bus_type": "Ordinary",
+      "frequency_min": 10,
+      "stops": [
+        "STP011",
+        "STP012",
+        "STP009",
+        "STP005",
+        "STP006",
+        "STP007"
+      ]
+    },
+    {
+      "route_id": "13E",
+      "name": "Shivajinagar - JP Nagar 6th Phase",
+      "bus_type": "Ordinary",
+      "frequency_min": 12,
+      "stops": [
+        "STP011",
+        "STP010",
+        "STP005",
+        "STP006",
+        "STP020"
+      ]
+    },
+    {
+      "route_id": "25A",
+      "name": "Majestic (KBS) - BTM Layout via Lalbagh",
+      "bus_type": "Ordinary",
+      "frequency_min": 10,
+      "stops": [
+        "STP004",
+        "STP001",
+        "STP005",
+        "STP014",
+        "STP019",
+        "STP018"
+      ]
+    },
+    {
+      "route_id": "45E",
+      "name": "Majestic (KBS) - Banashankari via Chamrajpet",
+      "bus_type": "Ordinary",
+      "frequency_min": 11,
+      "stops": [
+        "STP004",
+        "STP008",
+        "STP003",
+        "STP002",
+        "STP007"
+      ]
+    },
+    {
+      "route_id": "60A",
+      "name": "Vijayanagar - Jayanagar 4th Block",
+      "bus_type": "Ordinary",
+      "frequency_min": 12,
+      "stops": [
+        "STP051",
+        "STP008",
+        "STP002",
+        "STP006"
+      ]
+    },
+    {
+      "route_id": "201",
+      "name": "Srinagar / Banashankari - Domlur via Silk Board",
+      "bus_type": "Ordinary",
+      "frequency_min": 10,
+      "stops": [
+        "STP007",
+        "STP019",
+        "STP018",
+        "STP017",
+        "STP015",
+        "STP035"
+      ]
+    },
+    {
+      "route_id": "201R",
+      "name": "Banashankari - CV Raman Nagar / Indiranagar",
+      "bus_type": "Ordinary",
+      "frequency_min": 12,
+      "stops": [
+        "STP007",
+        "STP018",
+        "STP017",
+        "STP016",
+        "STP035",
+        "STP034"
+      ]
+    },
+    {
+      "route_id": "210N",
+      "name": "KR Market - Uttarahalli / Banashankari",
+      "bus_type": "Ordinary",
+      "frequency_min": 10,
+      "stops": [
+        "STP001",
+        "STP003",
+        "STP002",
+        "STP007"
+      ]
+    },
+    {
+      "route_id": "215H",
+      "name": "KR Market - JP Nagar / Gottigere",
+      "bus_type": "Ordinary",
+      "frequency_min": 14,
+      "stops": [
+        "STP001",
+        "STP002",
+        "STP006",
+        "STP020",
+        "STP022"
+      ]
+    },
+    {
+      "route_id": "226N",
+      "name": "KR Market - Kengeri via Mysore Road",
+      "bus_type": "Ordinary",
+      "frequency_min": 8,
+      "stops": [
+        "STP001",
+        "STP008",
+        "STP052",
+        "STP053"
+      ]
+    },
+    {
+      "route_id": "222A",
+      "name": "Majestic (KBS) - Kengeri TTMC",
+      "bus_type": "Ordinary",
+      "frequency_min": 10,
+      "stops": [
+        "STP004",
+        "STP052",
+        "STP053"
+      ]
+    },
+    {
+      "route_id": "248",
+      "name": "KR Market - Jalahalli Cross via Yeshwanthpur",
+      "bus_type": "Ordinary",
+      "frequency_min": 12,
+      "stops": [
+        "STP001",
+        "STP004",
+        "STP049",
+        "STP048",
+        "STP055"
+      ]
+    },
+    {
+      "route_id": "500D",
+      "name": "Hebbal - Banashankari via Outer Ring Road & Silk Board",
+      "bus_type": "Vayu Vajra / AC",
+      "frequency_min": 7,
+      "stops": [
+        "STP041",
+        "STP043",
+        "STP033",
+        "STP027",
+        "STP026",
+        "STP024",
+        "STP017",
+        "STP018",
+        "STP007"
+      ]
+    },
+    {
+      "route_id": "V-500CA",
+      "name": "Whitefield TTMC - Banashankari via Marathahalli & Silk Board",
+      "bus_type": "Volvo AC",
+      "frequency_min": 9,
+      "stops": [
+        "STP030",
+        "STP029",
+        "STP028",
+        "STP027",
+        "STP025",
+        "STP023",
+        "STP017",
+        "STP007"
+      ]
+    },
+    {
+      "route_id": "335E",
+      "name": "Majestic (KBS) - Kadugodi / Whitefield via Indiranagar",
+      "bus_type": "Volvo AC",
+      "frequency_min": 10,
+      "stops": [
+        "STP004",
+        "STP012",
+        "STP034",
+        "STP035",
+        "STP036",
+        "STP027",
+        "STP029",
+        "STP030",
+        "STP031"
+      ]
+    },
+    {
+      "route_id": "G-4",
+      "name": "Majestic (KBS) - Electronic City via Silk Board",
+      "bus_type": "Ordinary / Express",
+      "frequency_min": 10,
+      "stops": [
+        "STP004",
+        "STP010",
+        "STP014",
+        "STP015",
+        "STP017",
+        "STP039",
+        "STP037",
+        "STP038",
+        "STP040"
+      ]
+    },
+    {
+      "route_id": "401K",
+      "name": "Yelahanka - Kengeri via Yeshwanthpur & Vijayanagar",
+      "bus_type": "Ordinary",
+      "frequency_min": 14,
+      "stops": [
+        "STP045",
+        "STP046",
+        "STP041",
+        "STP048",
+        "STP050",
+        "STP051",
+        "STP053"
+      ]
+    },
+    {
+      "route_id": "KIA-7A",
+      "name": "Kempegowda Intl Airport - Electronic City via Hebbal & Silk Board",
+      "bus_type": "Vayu Vajra AC",
+      "frequency_min": 18,
+      "stops": [
+        "STP047",
+        "STP041",
+        "STP042",
+        "STP012",
+        "STP013",
+        "STP015",
+        "STP017",
+        "STP037"
+      ]
+    },
+    {
+      "route_id": "342F",
+      "name": "KR Market - Sarjapur Road (Wipro Gate) via Koramangala",
+      "bus_type": "Ordinary",
+      "frequency_min": 15,
+      "stops": [
+        "STP001",
+        "STP009",
+        "STP013",
+        "STP016",
+        "STP024",
+        "STP025",
+        "STP056"
+      ]
+    },
+    {
+      "route_id": "500K",
+      "name": "KR Puram - Silk Board via Kalyan Nagar & Peenya Loop",
+      "bus_type": "Ordinary",
+      "frequency_min": 12,
+      "stops": [
+        "STP032",
+        "STP033",
+        "STP044",
+        "STP043",
+        "STP041",
+        "STP048",
+        "STP054",
+        "STP055"
+      ]
+    }
+  ],
+  "active_buses": [
+    {
+      "id": "BUS-12A-01",
+      "bus_code": "KA-01-FA-1204",
+      "route_id": "12A",
+      "capacity": 50,
+      "current_passengers": 46,
+      "expected_alighting": 6,
+      "current_stop_index": 0,
+      "segment_progress": 0.35,
+      "eta_minutes": 4,
+      "status": "active",
+      "depot_id": "DEP01"
+    },
+    {
+      "id": "BUS-15B-01",
+      "bus_code": "KA-01-FA-1589",
+      "route_id": "15B",
+      "capacity": 50,
+      "current_passengers": 25,
+      "expected_alighting": 0,
+      "current_stop_index": 0,
+      "segment_progress": 0.18,
+      "eta_minutes": 9,
+      "status": "active",
+      "depot_id": "DEP01"
+    },
+    {
+      "id": "BUS-24C",
+      "bus_code": "KA-57-F-2409",
+      "route_id": "24C",
+      "capacity": 55,
+      "current_passengers": 0,
+      "expected_alighting": 0,
+      "current_stop_index": 0,
+      "segment_progress": 0,
+      "eta_minutes": 6,
+      "status": "standby",
+      "depot_id": "DEP01",
+      "dispatch_target_stop_id": "STP001"
+    },
+    {
+      "id": "BUS-365J-01",
+      "bus_code": "KA-01-F-3652",
+      "route_id": "365J",
+      "capacity": 50,
+      "current_passengers": 44,
+      "expected_alighting": 3,
+      "current_stop_index": 1,
+      "segment_progress": 0.4,
+      "eta_minutes": 11,
+      "status": "active",
+      "depot_id": "DEP03"
+    },
+    {
+      "id": "BUS-13-01",
+      "bus_code": "KA-01-FA-0013",
+      "route_id": "13",
+      "capacity": 48,
+      "current_passengers": 21,
+      "expected_alighting": 5,
+      "current_stop_index": 1,
+      "segment_progress": 0.5,
+      "eta_minutes": 10,
+      "status": "active",
+      "depot_id": "DEP02"
+    },
+    {
+      "id": "BUS-13E-01",
+      "bus_code": "KA-01-F-1308",
+      "route_id": "13E",
+      "capacity": 48,
+      "current_passengers": 30,
+      "expected_alighting": 6,
+      "current_stop_index": 2,
+      "segment_progress": 0.45,
+      "eta_minutes": 8,
+      "status": "active",
+      "depot_id": "DEP02"
+    },
+    {
+      "id": "BUS-25A-01",
+      "bus_code": "KA-01-F-2510",
+      "route_id": "25A",
+      "capacity": 50,
+      "current_passengers": 39,
+      "expected_alighting": 4,
+      "current_stop_index": 2,
+      "segment_progress": 0.35,
+      "eta_minutes": 7,
+      "status": "active",
+      "depot_id": "DEP02"
+    },
+    {
+      "id": "BUS-45E-01",
+      "bus_code": "KA-01-F-4518",
+      "route_id": "45E",
+      "capacity": 50,
+      "current_passengers": 26,
+      "expected_alighting": 4,
+      "current_stop_index": 1,
+      "segment_progress": 0.6,
+      "eta_minutes": 9,
+      "status": "active",
+      "depot_id": "DEP01"
+    },
+    {
+      "id": "BUS-60A-01",
+      "bus_code": "KA-02-F-6012",
+      "route_id": "60A",
+      "capacity": 48,
+      "current_passengers": 34,
+      "expected_alighting": 5,
+      "current_stop_index": 1,
+      "segment_progress": 0.55,
+      "eta_minutes": 8,
+      "status": "active",
+      "depot_id": "DEP04"
+    },
+    {
+      "id": "BUS-201-01",
+      "bus_code": "KA-01-FA-2019",
+      "route_id": "201",
+      "capacity": 48,
+      "current_passengers": 22,
+      "expected_alighting": 5,
+      "current_stop_index": 2,
+      "segment_progress": 0.65,
+      "eta_minutes": 8,
+      "status": "active",
+      "depot_id": "DEP03"
+    },
+    {
+      "id": "BUS-201R-01",
+      "bus_code": "KA-01-F-2017",
+      "route_id": "201R",
+      "capacity": 48,
+      "current_passengers": 31,
+      "expected_alighting": 6,
+      "current_stop_index": 3,
+      "segment_progress": 0.4,
+      "eta_minutes": 10,
+      "status": "active",
+      "depot_id": "DEP04"
+    },
+    {
+      "id": "BUS-210N-01",
+      "bus_code": "KA-01-F-2108",
+      "route_id": "210N",
+      "capacity": 50,
+      "current_passengers": 43,
+      "expected_alighting": 2,
+      "current_stop_index": 2,
+      "segment_progress": 0.25,
+      "eta_minutes": 14,
+      "status": "active",
+      "depot_id": "DEP04"
+    },
+    {
+      "id": "BUS-215H-01",
+      "bus_code": "KA-01-F-2155",
+      "route_id": "215H",
+      "capacity": 50,
+      "current_passengers": 28,
+      "expected_alighting": 4,
+      "current_stop_index": 2,
+      "segment_progress": 0.5,
+      "eta_minutes": 11,
+      "status": "active",
+      "depot_id": "DEP03"
+    },
+    {
+      "id": "BUS-226N-01",
+      "bus_code": "KA-41-F-2260",
+      "route_id": "226N",
+      "capacity": 50,
+      "current_passengers": 38,
+      "expected_alighting": 5,
+      "current_stop_index": 1,
+      "segment_progress": 0.6,
+      "eta_minutes": 9,
+      "status": "active",
+      "depot_id": "DEP10"
+    },
+    {
+      "id": "BUS-222A-01",
+      "bus_code": "KA-41-F-2229",
+      "route_id": "222A",
+      "capacity": 50,
+      "current_passengers": 35,
+      "expected_alighting": 7,
+      "current_stop_index": 1,
+      "segment_progress": 0.3,
+      "eta_minutes": 10,
+      "status": "active",
+      "depot_id": "DEP10"
+    },
+    {
+      "id": "BUS-248-01",
+      "bus_code": "KA-04-F-2481",
+      "route_id": "248",
+      "capacity": 50,
+      "current_passengers": 33,
+      "expected_alighting": 4,
+      "current_stop_index": 2,
+      "segment_progress": 0.45,
+      "eta_minutes": 12,
+      "status": "active",
+      "depot_id": "DEP09"
+    },
+    {
+      "id": "BUS-500D-01",
+      "bus_code": "KA-57-F-5008",
+      "route_id": "500D",
+      "capacity": 52,
+      "current_passengers": 48,
+      "expected_alighting": 4,
+      "current_stop_index": 4,
+      "segment_progress": 0.55,
+      "eta_minutes": 6,
+      "status": "active",
+      "depot_id": "DEP06"
+    },
+    {
+      "id": "BUS-V500CA-01",
+      "bus_code": "KA-57-F-5590",
+      "route_id": "V-500CA",
+      "capacity": 46,
+      "current_passengers": 39,
+      "expected_alighting": 4,
+      "current_stop_index": 4,
+      "segment_progress": 0.6,
+      "eta_minutes": 7,
+      "status": "active",
+      "depot_id": "DEP07"
+    },
+    {
+      "id": "BUS-335E-01",
+      "bus_code": "KA-57-F-3350",
+      "route_id": "335E",
+      "capacity": 48,
+      "current_passengers": 36,
+      "expected_alighting": 6,
+      "current_stop_index": 4,
+      "segment_progress": 0.45,
+      "eta_minutes": 8,
+      "status": "active",
+      "depot_id": "DEP07"
+    },
+    {
+      "id": "BUS-G4-01",
+      "bus_code": "KA-57-F-0412",
+      "route_id": "G-4",
+      "capacity": 50,
+      "current_passengers": 34,
+      "expected_alighting": 7,
+      "current_stop_index": 4,
+      "segment_progress": 0.3,
+      "eta_minutes": 10,
+      "status": "active",
+      "depot_id": "DEP05"
+    },
+    {
+      "id": "BUS-401K-01",
+      "bus_code": "KA-04-F-4011",
+      "route_id": "401K",
+      "capacity": 50,
+      "current_passengers": 29,
+      "expected_alighting": 6,
+      "current_stop_index": 2,
+      "segment_progress": 0.5,
+      "eta_minutes": 12,
+      "status": "active",
+      "depot_id": "DEP08"
+    },
+    {
+      "id": "BUS-KIA7A-01",
+      "bus_code": "KA-57-F-0774",
+      "route_id": "KIA-7A",
+      "capacity": 44,
+      "current_passengers": 18,
+      "expected_alighting": 4,
+      "current_stop_index": 2,
+      "segment_progress": 0.45,
+      "eta_minutes": 13,
+      "status": "active",
+      "depot_id": "DEP08"
+    },
+    {
+      "id": "BUS-342F-01",
+      "bus_code": "KA-01-F-3420",
+      "route_id": "342F",
+      "capacity": 50,
+      "current_passengers": 37,
+      "expected_alighting": 5,
+      "current_stop_index": 3,
+      "segment_progress": 0.5,
+      "eta_minutes": 11,
+      "status": "active",
+      "depot_id": "DEP06"
+    },
+    {
+      "id": "BUS-500K-01",
+      "bus_code": "KA-04-F-5099",
+      "route_id": "500K",
+      "capacity": 50,
+      "current_passengers": 41,
+      "expected_alighting": 5,
+      "current_stop_index": 2,
+      "segment_progress": 0.4,
+      "eta_minutes": 9,
+      "status": "active",
+      "depot_id": "DEP09"
+    }
+  ]
+}

@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
-import { CloudRain, Flame, RotateCcw, SlidersHorizontal, Sun, X, Zap } from 'lucide-react';
+import React from 'react';
+import { CloudRain, Flame, RotateCcw, Sun, X, Zap } from 'lucide-react';
 import { useTransit } from '../context/TransitContext';
 import { WeatherMode } from '../types/transit';
 
-export const DemoPresetDrawer: React.FC = () => {
-  const [open, setOpen] = useState(false);
+interface DemoPresetDrawerProps {
+  open: boolean;
+  onOpenChange: (next: boolean) => void;
+}
+
+export const DemoPresetDrawer: React.FC<DemoPresetDrawerProps> = ({ open, onOpenChange }) => {
   const { weather, setWeatherMode, applyDemoPreset } = useTransit();
+
+  if (!open) return null;
 
   const weatherOptions: { mode: WeatherMode; label: string; icon: React.ReactNode }[] = [
     { mode: 'live', label: 'Live API', icon: <Zap className="h-3.5 w-3.5" /> },
@@ -15,103 +21,92 @@ export const DemoPresetDrawer: React.FC = () => {
   ];
 
   return (
-    <div className="fixed bottom-20 right-3 z-[900] lg:bottom-6 lg:right-6">
-      {open ? (
-        <div className="w-[300px] rounded-2xl border border-white/15 bg-[#0E1E38]/95 p-4 shadow-2xl backdrop-blur-xl">
-          <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-            <div>
-              <h3 className="font-display text-sm font-semibold text-white">
-                Demo Preset Scenarios
-              </h3>
-              <p className="text-[11px] text-slate-400">
-                Trigger Bengaluru transit scenarios instantly
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
-              aria-label="Close preset drawer"
-            >
-              <X className="h-4 w-4" />
-            </button>
+    <div className="fixed inset-0 z-[1040] flex items-center justify-center bg-black/80 p-4">
+      <div className="obsidian-card w-full max-w-sm p-5 shadow-2xl">
+        <div className="flex items-start justify-between border-b border-white/10 pb-3">
+          <div>
+            <h3 className="font-display text-base font-bold text-white">
+              Demo Scenarios & Weather
+            </h3>
+            <p className="text-xs text-[#9CA3AF]">
+              Trigger Bengaluru transit conditions instantly
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-slate-300 hover:text-white"
+            aria-label="Close scenario modal"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-          <div className="mt-3 space-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                applyDemoPreset('kr_market_rain');
-                setOpen(false);
-              }}
-              className="flex min-h-[42px] w-full items-center justify-between rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-left text-xs font-medium text-red-200 transition hover:bg-red-500/20"
-            >
-              <span>KR Market Rain Surge</span>
-              <span className="font-mono text-[11px] text-red-300">72 pax · 12A Full</span>
-            </button>
+        <div className="mt-4 divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#080B11]">
+          <button
+            type="button"
+            onClick={() => {
+              applyDemoPreset('kr_market_rain');
+              onOpenChange(false);
+            }}
+            className="flex min-h-[48px] w-full items-center justify-between px-4 py-3 text-left text-xs font-medium text-red-200 transition-colors hover:bg-white/5"
+          >
+            <span>KR Market Rain Surge</span>
+            <span className="font-mono text-[11px] text-red-400">74 pax · 12A Full</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                applyDemoPreset('silk_board_rush');
-                setOpen(false);
-              }}
-              className="flex min-h-[42px] w-full items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-left text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
-            >
-              <span>Silk Board Peak Rush</span>
-              <span className="font-mono text-[11px] text-amber-300">64 pax · 500D Full</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => {
+              applyDemoPreset('silk_board_rush');
+              onOpenChange(false);
+            }}
+            className="flex min-h-[48px] w-full items-center justify-between px-4 py-3 text-left text-xs font-medium text-amber-200 transition-colors hover:bg-white/5"
+          >
+            <span>Silk Board Peak Rush</span>
+            <span className="font-mono text-[11px] text-amber-400">82 pax · 500D Full</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                applyDemoPreset('reset_default');
-                setOpen(false);
-              }}
-              className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/10"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset Simulation
-            </button>
+          <button
+            type="button"
+            onClick={() => {
+              applyDemoPreset('reset_default');
+              onOpenChange(false);
+            }}
+            className="flex min-h-[46px] w-full items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/5"
+          >
+            <RotateCcw className="h-3.5 w-3.5 text-[#60A5FA]" />
+            <span>Reset Simulation</span>
+          </button>
+        </div>
+
+        <div className="mt-4 border-t border-white/10 pt-3.5">
+          <div className="mb-2.5 flex items-center justify-between text-xs text-[#9CA3AF]">
+            <span>Bengaluru Weather Override</span>
+            <span className="font-mono text-white">{weather.temperatureC.toFixed(1)}°C</span>
           </div>
-
-          <div className="mt-4 border-t border-white/10 pt-3">
-            <div className="mb-2 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Demo Weather Override</span>
-              <span className="font-mono text-slate-300">{weather.temperatureC.toFixed(1)}°C</span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {weatherOptions.map((opt) => {
-                const active = weather.mode === opt.mode;
-                return (
-                  <button
-                    key={opt.mode}
-                    type="button"
-                    onClick={() => setWeatherMode(opt.mode)}
-                    className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition ${
-                      active
-                        ? 'border-[#00D2C6] bg-[#00D2C6]/15 text-[#00D2C6]'
-                        : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
-                    }`}
-                  >
-                    {opt.icon}
-                    <span className="whitespace-nowrap">{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="grid grid-cols-2 gap-2">
+            {weatherOptions.map((opt) => {
+              const active = weather.mode === opt.mode;
+              return (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  onClick={() => setWeatherMode(opt.mode)}
+                  className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'pill-segment-active border-transparent text-white'
+                      : 'border-white/12 bg-[#080B11] text-[#9CA3AF] hover:text-white'
+                  }`}
+                >
+                  {opt.icon}
+                  <span className="whitespace-nowrap">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-[#00D2C6]/40 bg-[#0F203C]/95 px-4 py-2.5 text-xs font-semibold text-[#00D2C6] shadow-xl backdrop-blur-md transition hover:bg-[#162d52]"
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-          <span className="whitespace-nowrap">Demo Scenarios</span>
-        </button>
-      )}
+      </div>
     </div>
   );
 };

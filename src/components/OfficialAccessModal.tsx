@@ -110,7 +110,7 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-slate-300 transition hover:bg-white/10 hover:text-white"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -121,9 +121,9 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
       {!pinUnlocked ? (
         <form
           onSubmit={handleUnlockPin}
-          className="rounded-xl border border-white/10 bg-[#0B192C] p-4"
+          className="rounded-2xl border border-white/10 bg-[#080B11] p-4"
         >
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#00D2C6]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#60A5FA]">
             <KeyRound className="h-4 w-4" />
             <span>Officer Setup PIN Verification</span>
           </div>
@@ -137,11 +137,11 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               placeholder="Enter Setup PIN"
-              className="min-h-[44px] flex-1 rounded-xl border border-white/12 bg-[#112240] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] flex-1 rounded-2xl border border-white/10 bg-[#0E121B] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#60A5FA] focus:outline-none"
             />
             <button
               type="submit"
-              className="min-h-[44px] rounded-xl bg-[#00D2C6] px-5 text-xs font-bold text-[#071324] transition hover:bg-[#19e3d7]"
+              className="btn-electric-pill min-h-[44px] px-5 text-xs"
             >
               Unlock Settings
             </button>
@@ -152,7 +152,7 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
         <div className="space-y-4">
           {feedback && (
             <div
-              className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+              className={`rounded-2xl border px-3.5 py-2.5 text-xs font-medium ${
                 feedback.ok
                   ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
                   : 'border-red-500/35 bg-red-500/10 text-red-300'
@@ -169,18 +169,18 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   placeholder="officer.name@gmail.com"
-                  className="min-h-[44px] w-full rounded-xl border border-white/12 bg-[#0B192C] pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#00D2C6] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-[#60A5FA] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#00D2C6] px-4 text-xs font-bold text-[#071324] transition hover:bg-[#19e3d7]"
+                className="btn-electric-pill flex min-h-[44px] items-center justify-center gap-1.5 px-5 text-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Gmail</span>
@@ -193,7 +193,7 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
             <p className="mb-2 text-xs font-medium text-slate-300">
               Authorized Official Gmail IDs ({auth.authorizedEmails.length})
             </p>
-            <div className="divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-[#0B192C]">
+            <div className="divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/10 bg-[#080B11]">
               {auth.authorizedEmails.map((email) => {
                 const isEditing = editingEmail === email;
                 return (
@@ -207,12 +207,12 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                           type="email"
                           value={editValue}
                           onChange={(e) => setEditValue(e.target.value)}
-                          className="min-h-[38px] flex-1 rounded-lg border border-[#00D2C6]/60 bg-[#112240] px-2.5 text-xs text-white focus:outline-none"
+                          className="min-h-[38px] flex-1 rounded-xl border border-[#60A5FA]/60 bg-[#0E121B] px-3 text-xs text-white focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveEdit(email)}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
                           aria-label="Save Gmail"
                         >
                           <Check className="h-4 w-4" />
@@ -220,7 +220,7 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => setEditingEmail(null)}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 text-slate-400 hover:text-white"
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-slate-400 hover:text-white"
                           aria-label="Cancel edit"
                         >
                           <X className="h-4 w-4" />
@@ -229,7 +229,9 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                     ) : (
                       <>
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#05070A]">
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                          </span>
                           <span className="truncate font-mono text-xs text-slate-100">{email}</span>
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
@@ -239,7 +241,7 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                               setEditingEmail(email);
                               setEditValue(email);
                             }}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white"
                             aria-label={`Edit ${email}`}
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -247,7 +249,7 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRemove(email)}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-500/15 hover:text-red-400"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-red-500/15 hover:text-red-400"
                             aria-label={`Remove ${email}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -264,10 +266,10 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
           {/* Update Setup PIN */}
           <form
             onSubmit={handleUpdatePin}
-            className="rounded-xl border border-white/10 bg-[#0B192C] p-3.5"
+            className="rounded-2xl border border-white/10 bg-[#080B11] p-3.5"
           >
             <label className="block text-xs font-medium text-slate-300">
-              Change Officer Setup PIN (current: <span className="font-mono">{auth.setupPin}</span>)
+              Change Officer Setup PIN (current: <span className="font-mono text-white">{auth.setupPin}</span>)
             </label>
             <div className="mt-2 flex gap-2">
               <input
@@ -275,11 +277,11 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
                 placeholder="New 4–8 digit PIN"
-                className="min-h-[42px] flex-1 rounded-lg border border-white/12 bg-[#112240] px-3 text-xs text-white placeholder:text-slate-500 focus:border-[#00D2C6] focus:outline-none"
+                className="min-h-[42px] flex-1 rounded-2xl border border-white/10 bg-[#0E121B] px-3.5 text-xs text-white placeholder:text-slate-500 focus:border-[#60A5FA] focus:outline-none"
               />
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 hover:bg-white/10"
+                className="min-h-[42px] rounded-full border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08]"
               >
                 Save PIN
               </button>
@@ -289,10 +291,10 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
           {/* Update Conductor PIN */}
           <form
             onSubmit={handleUpdateConductorPin}
-            className="rounded-xl border border-white/10 bg-[#0B192C] p-3.5"
+            className="rounded-2xl border border-white/10 bg-[#080B11] p-3.5"
           >
             <label className="block text-xs font-medium text-slate-300">
-              Change Conductor Duty PIN (current: <span className="font-mono">{auth.conductorPin}</span>)
+              Change Conductor Duty PIN (current: <span className="font-mono text-white">{auth.conductorPin}</span>)
             </label>
             <div className="mt-2 flex gap-2">
               <input
@@ -300,11 +302,11 @@ export const OfficialAccessPanel: React.FC<OfficialAccessPanelProps> = ({
                 value={newConductorPin}
                 onChange={(e) => setNewConductorPin(e.target.value)}
                 placeholder="New 4–8 digit Conductor PIN"
-                className="min-h-[42px] flex-1 rounded-lg border border-white/12 bg-[#112240] px-3 text-xs text-white placeholder:text-slate-500 focus:border-[#00D2C6] focus:outline-none"
+                className="min-h-[42px] flex-1 rounded-2xl border border-white/10 bg-[#0E121B] px-3.5 text-xs text-white placeholder:text-slate-500 focus:border-[#60A5FA] focus:outline-none"
               />
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 hover:bg-white/10"
+                className="min-h-[42px] rounded-full border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08]"
               >
                 Save PIN
               </button>

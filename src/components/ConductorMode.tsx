@@ -43,12 +43,13 @@ export const ConductorMode: React.FC = () => {
     operableBuses[0]?.id ?? 'BUS-12A-01'
   );
   const [broadcasting, setBroadcasting] = useState(false);
-  const [gpsStatusText, setGpsStatusText] = useState<string>('Idle · Tap Start Live GPS to broadcast');
+  const [gpsStatusText, setGpsStatusText] = useState<string>(
+    'Idle · Tap Broadcast Live Bus GPS below'
+  );
   const watchIdRef = useRef<number | null>(null);
 
   const selectedBus = buses.find((b) => b.id === selectedBusId) ?? operableBuses[0];
 
-  // Clean up GPS watcher on unmount or stop
   useEffect(() => {
     return () => {
       if (watchIdRef.current !== null && navigator.geolocation) {
@@ -96,13 +97,13 @@ export const ConductorMode: React.FC = () => {
         const { latitude, longitude, accuracy } = pos.coords;
         updateBusLiveGps(selectedBus.id, latitude, longitude, true);
         setGpsStatusText(
-          `Broadcasting live · ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(
+          `Broadcasting · ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(
             accuracy
           )}m)`
         );
       },
       (err) => {
-        setGpsStatusText(`GPS signal error (${err.message}). Try Send GPS Ping or outdoor sky.`);
+        setGpsStatusText(`GPS signal error (${err.message}). Try Send GPS Ping outdoors.`);
         setBroadcasting(false);
       },
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
@@ -121,7 +122,7 @@ export const ConductorMode: React.FC = () => {
       (pos) => {
         const { latitude, longitude } = pos.coords;
         updateBusLiveGps(selectedBus.id, latitude, longitude, true);
-        setGpsStatusText(`One-tap GPS ping sent · ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+        setGpsStatusText(`GPS ping sent · ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
         pushToast(
           `GPS ping sent for Route ${selectedBus.routeNumber}`,
           'Passengers & Depot map updated to your exact position.',
@@ -137,35 +138,30 @@ export const ConductorMode: React.FC = () => {
 
   if (!unlocked) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col justify-center px-4 pb-24 pt-10">
-        <div className="rounded-2xl border border-white/12 bg-[#112240]/95 p-6 shadow-2xl backdrop-blur-md">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00D2C6]/15 text-[#00D2C6]">
-              <Lock className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#00D2C6]">BMTC Crew Operations</p>
-              <h1 className="font-display text-xl font-bold text-white">
-                Conductor & Live Bus GPS
-              </h1>
-            </div>
+      <div className="mx-auto w-full max-w-[440px] px-4 pb-12 pt-5">
+        <div className="mb-5 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#60A5FA]">
+            <Lock className="h-5 w-5" />
           </div>
-
-          <p className="mt-3 text-xs text-slate-300 leading-relaxed">
-            Enter your Conductor Duty PIN to update live onboard passenger counts and broadcast your
-            phone GPS as a moving BMTC bus.
+          <h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            Crew Live <span className="text-[#60A5FA]">Telemetry.</span>
+          </h1>
+          <p className="mt-1.5 text-xs text-[#9CA3AF]">
+            Unlock with your BMTC Conductor Duty PIN to update seats and broadcast live bus GPS.
           </p>
+        </div>
 
-          <form onSubmit={handleUnlock} className="mt-5 space-y-4">
-            <div>
+        <form onSubmit={handleUnlock} className="space-y-4">
+          <div className="obsidian-card divide-y divide-white/10">
+            <div className="p-4">
               <label
                 htmlFor="conductor-pin"
-                className="mb-1.5 block text-xs font-medium text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-[#9CA3AF]"
               >
                 Conductor Duty PIN
               </label>
               <div className="relative">
-                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#60A5FA]" />
                 <input
                   id="conductor-pin"
                   type="password"
@@ -176,40 +172,40 @@ export const ConductorMode: React.FC = () => {
                     setPinInput(e.target.value);
                     if (pinError) setPinError(null);
                   }}
-                  placeholder="Enter 4-digit Conductor PIN"
-                  className="min-h-[50px] w-full rounded-xl border border-white/15 bg-[#0B192C] pl-10 pr-4 font-mono text-sm text-white placeholder:text-slate-500 focus:border-[#00D2C6] focus:outline-none"
+                  placeholder="Enter 4-digit PIN (1234)"
+                  className="min-h-[48px] w-full rounded-2xl border border-white/10 bg-[#080B11] pl-10 pr-4 font-mono text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            {pinError && (
-              <p className="rounded-lg border border-red-500/40 bg-red-500/15 px-3 py-2 text-xs text-red-200">
-                {pinError}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-5 py-3 text-sm font-bold text-[#071324] transition hover:bg-[#19e3d7]"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              <span>Unlock Conductor Console</span>
-            </button>
-          </form>
-
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-[#0B192C]/80 px-3.5 py-2.5 text-xs">
-            <span className="text-slate-400">
-              Field Test PIN: <code className="font-mono text-slate-100">1234</code>
-            </span>
-            <button
-              type="button"
-              onClick={() => setPinInput('1234')}
-              className="rounded-lg border border-[#00D2C6]/40 bg-[#00D2C6]/10 px-2.5 py-1 text-[11px] font-semibold text-[#00D2C6] hover:bg-[#00D2C6]/20"
-            >
-              Quick-Fill PIN
-            </button>
+            <div className="flex items-center justify-between px-4 py-3 text-xs">
+              <span className="text-[#9CA3AF]">
+                Field Test PIN: <code className="font-mono text-white">1234</code>
+              </span>
+              <button
+                type="button"
+                onClick={() => setPinInput('1234')}
+                className="min-h-[32px] rounded-full border border-blue-400/40 bg-blue-500/15 px-3 text-[11px] font-semibold text-[#93C5FD] hover:bg-blue-500/25"
+              >
+                Quick-Fill PIN
+              </button>
+            </div>
           </div>
-        </div>
+
+          {pinError && (
+            <p className="rounded-2xl border border-red-400/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-200">
+              {pinError}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="btn-electric-pill flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            <span>Unlock Conductor Console</span>
+          </button>
+        </form>
       </div>
     );
   }
@@ -224,14 +220,14 @@ export const ConductorMode: React.FC = () => {
   const crowd = selectedBus ? getCrowdLevel(availableSeats, selectedBus.capacity) : 'Low';
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-10 lg:pt-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#112240]/90 p-4">
+    <div className="mx-auto w-full max-w-[440px] space-y-4 px-4 pb-12 pt-3 sm:pt-5">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-[#00D2C6]">
-            Conductor Live Operations · {cloudSyncEnabled ? 'Firebase Cloud Sync' : 'Local Mode'}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#60A5FA]">
+            Conductor Mode · {cloudSyncEnabled ? 'Firebase Live' : 'Local'}
           </p>
-          <h1 className="font-display text-xl font-bold text-white">
-            Live Ticket Occupancy & Bus GPS Broadcaster
+          <h1 className="mt-0.5 font-display text-2xl font-bold tracking-tight text-white">
+            Live Bus <span className="text-[#60A5FA]">Broadcast</span>
           </h1>
         </div>
 
@@ -241,30 +237,66 @@ export const ConductorMode: React.FC = () => {
             if (broadcasting) stopBroadcast();
             setUnlocked(false);
           }}
-          className="min-h-[40px] rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10"
+          className="min-h-[38px] shrink-0 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-slate-200 hover:bg-white/10"
         >
-          Lock Console
+          Lock
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Left Controls */}
-        <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-2xl border border-white/10 bg-[#112240]/90 p-5">
+      {/* Primary Broadcast GPS CTA */}
+      {selectedBus && (
+        <div className="space-y-2">
+          {broadcasting ? (
+            <button
+              type="button"
+              onClick={stopBroadcast}
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-red-400/50 bg-red-500/90 px-6 text-sm font-semibold text-white transition-transform active:scale-[0.98]"
+            >
+              <Square className="h-4 w-4 fill-current" />
+              <span>Stop Live Bus GPS</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={startBroadcast}
+              className="btn-electric-pill flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white"
+            >
+              <Radio className="h-4 w-4" />
+              <span>Broadcast Live Bus GPS</span>
+            </button>
+          )}
+          <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-[#9CA3AF]">
+            <span className="truncate">{gpsStatusText}</span>
+            <button
+              type="button"
+              onClick={sendSinglePing}
+              className="shrink-0 font-semibold text-[#60A5FA] hover:underline"
+            >
+              One-tap Ping
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Unified Divided Card for Bus Selection + Occupancy Counters */}
+      {selectedBus && (
+        <div className="obsidian-card divide-y divide-white/10">
+          {/* Bus Selector */}
+          <div className="p-4">
             <label
               htmlFor="conductor-bus-select"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
+              className="mb-1.5 block text-xs font-medium text-[#9CA3AF]"
             >
               Assigned BMTC Bus
             </label>
             <select
               id="conductor-bus-select"
-              value={selectedBus?.id ?? ''}
+              value={selectedBus.id}
               onChange={(e) => {
                 if (broadcasting) stopBroadcast();
                 setSelectedBusId(e.target.value);
               }}
-              className="min-h-[48px] w-full rounded-xl border border-white/15 bg-[#0B192C] px-3.5 text-sm font-medium text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[46px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 text-sm font-medium text-white focus:border-blue-500 focus:outline-none"
             >
               {buses.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -272,239 +304,186 @@ export const ConductorMode: React.FC = () => {
                 </option>
               ))}
             </select>
-
-            {selectedBus && (
-              <div className="mt-4 space-y-4">
-                {/* Live Capacity Formula Summary */}
-                <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-400">Available Capacity</span>
-                    <span
-                      className={`font-mono text-2xl font-bold tabular-nums ${
-                        availableSeats === 0
-                          ? 'text-red-400'
-                          : availableSeats <= 12
-                          ? 'text-amber-300'
-                          : 'text-emerald-400'
-                      }`}
-                    >
-                      {availableSeats} seats ({crowd})
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-mono text-xs text-slate-300">
-                    {selectedBus.capacity} − {selectedBus.currentPassengers} +{' '}
-                    {selectedBus.expectedAlighting} = {availableSeats} free
-                  </p>
-                </div>
-
-                {/* Current Passengers Controls */}
-                <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4">
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                      <Users className="h-4 w-4 text-[#00D2C6]" />
-                      Current Passengers Onboard
-                    </span>
-                    <span className="font-mono text-base font-bold tabular-nums text-white">
-                      {selectedBus.currentPassengers} / {selectedBus.capacity}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          currentPassengers: selectedBus.currentPassengers - 5,
-                        })
-                      }
-                      className="min-h-[44px] rounded-lg border border-white/12 bg-[#112240] font-mono text-xs font-bold text-slate-200 hover:border-[#00D2C6]"
-                    >
-                      -5
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          currentPassengers: selectedBus.currentPassengers - 1,
-                        })
-                      }
-                      className="flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-[#112240] text-slate-200 hover:border-[#00D2C6]"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          currentPassengers: selectedBus.currentPassengers + 1,
-                        })
-                      }
-                      className="flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-[#112240] text-slate-200 hover:border-[#00D2C6]"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          currentPassengers: selectedBus.currentPassengers + 5,
-                        })
-                      }
-                      className="min-h-[44px] rounded-lg border border-white/12 bg-[#112240] font-mono text-xs font-bold text-slate-200 hover:border-[#00D2C6]"
-                    >
-                      +5
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          currentPassengers: selectedBus.capacity,
-                          expectedAlighting: 0,
-                        })
-                      }
-                      className="min-h-[44px] rounded-lg border border-red-500/40 bg-red-500/15 text-[11px] font-bold text-red-200 hover:bg-red-500/25"
-                    >
-                      Full
-                    </button>
-                  </div>
-                </div>
-
-                {/* Expected Alighting Controls */}
-                <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4">
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                      <Bus className="h-4 w-4 text-emerald-400" />
-                      Expected Alighting Next Stop
-                    </span>
-                    <span className="font-mono text-base font-bold tabular-nums text-emerald-300">
-                      +{selectedBus.expectedAlighting}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          expectedAlighting: selectedBus.expectedAlighting - 5,
-                        })
-                      }
-                      className="min-h-[44px] rounded-lg border border-white/12 bg-[#112240] font-mono text-xs font-bold text-slate-200 hover:border-emerald-400"
-                    >
-                      -5
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          expectedAlighting: selectedBus.expectedAlighting - 1,
-                        })
-                      }
-                      className="flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-[#112240] text-slate-200 hover:border-emerald-400"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          expectedAlighting: selectedBus.expectedAlighting + 1,
-                        })
-                      }
-                      className="flex min-h-[44px] items-center justify-center rounded-lg border border-white/12 bg-[#112240] text-slate-200 hover:border-emerald-400"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateBusOccupancy(selectedBus.id, {
-                          expectedAlighting: selectedBus.expectedAlighting + 5,
-                        })
-                      }
-                      className="min-h-[44px] rounded-lg border border-white/12 bg-[#112240] font-mono text-xs font-bold text-slate-200 hover:border-emerald-400"
-                    >
-                      +5
-                    </button>
-                  </div>
-                </div>
-
-                {/* Live Phone GPS Broadcast Controls */}
-                <div className="rounded-xl border border-[#00D2C6]/35 bg-[#00D2C6]/8 p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-xs font-bold text-[#00D2C6]">
-                      <Radio className="h-4 w-4" />
-                      Phone GPS Bus Broadcaster
-                    </span>
-                    <span className="font-mono text-[11px] text-slate-300">
-                      {broadcasting || selectedBus.liveGpsActive ? 'LIVE GPS' : 'SIMULATED'}
-                    </span>
-                  </div>
-
-                  <p className="mt-1.5 text-[11px] text-slate-300">{gpsStatusText}</p>
-
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                    {broadcasting ? (
-                      <button
-                        type="button"
-                        onClick={stopBroadcast}
-                        className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-xs font-bold text-white hover:bg-red-400"
-                      >
-                        <Square className="h-3.5 w-3.5 fill-current" />
-                        <span>Stop GPS Broadcast</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={startBroadcast}
-                        className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-4 text-xs font-bold text-[#071324] hover:bg-[#19e3d7]"
-                      >
-                        <Navigation className="h-4 w-4" />
-                        <span>Start Live GPS Broadcast</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={sendSinglePing}
-                      className="min-h-[46px] rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 hover:bg-white/10"
-                    >
-                      Send GPS Ping
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
-        </div>
 
-        {/* Right Map showing Conductor's Bus moving live */}
-        <div className="rounded-2xl border border-white/10 bg-[#112240]/90 p-4 lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
+          {/* Live Capacity Badge */}
+          <div className="flex items-center justify-between gap-3 p-4">
             <div>
-              <h2 className="font-display text-base font-bold text-white">
-                Live Bus Position Preview
-              </h2>
-              <p className="text-xs text-slate-400">
-                Tracking Route {selectedBus?.routeNumber} ({selectedBus?.busCode})
+              <p className="text-xs font-medium text-[#9CA3AF]">Recalculated Capacity</p>
+              <p className="mt-0.5 font-mono text-xs text-slate-300">
+                {selectedBus.capacity} − {selectedBus.currentPassengers} +{' '}
+                {selectedBus.expectedAlighting} = {availableSeats}
               </p>
             </div>
-            <span className="font-mono text-xs text-slate-300">
-              {selectedBus?.lat.toFixed(4)}, {selectedBus?.lng.toFixed(4)}
+            <span
+              className={`rounded-full px-3 py-1 font-mono text-sm font-bold tabular-nums ${
+                availableSeats === 0
+                  ? 'bg-red-500/15 text-red-400'
+                  : availableSeats <= 12
+                  ? 'bg-amber-500/15 text-amber-300'
+                  : 'bg-emerald-500/15 text-emerald-400'
+              }`}
+            >
+              {availableSeats} free ({crowd})
             </span>
           </div>
 
-          <BengaluruMap
-            mode="passenger"
-            stops={stops}
-            stopsById={stopsById}
-            routes={routes}
-            routesById={routesById}
-            buses={buses}
-            trafficDelays={trafficDelays}
-            trackedBusId={selectedBus?.id}
-            focusStopId={routesById[selectedBus?.routeId ?? '']?.stopIds[0]}
-            heightClass="h-[440px]"
-          />
+          {/* Current Passengers Counter */}
+          <div className="p-4">
+            <div className="mb-2.5 flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-white">
+                <Users className="h-4 w-4 text-[#60A5FA]" />
+                Current Onboard
+              </span>
+              <span className="font-mono text-sm font-bold tabular-nums text-white">
+                {selectedBus.currentPassengers} / {selectedBus.capacity}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    currentPassengers: selectedBus.currentPassengers - 5,
+                  })
+                }
+                className="min-h-[44px] rounded-xl border border-white/12 bg-[#080B11] font-mono text-xs font-bold text-slate-200 hover:border-blue-400/50 active:scale-[0.97]"
+              >
+                -5
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    currentPassengers: selectedBus.currentPassengers - 1,
+                  })
+                }
+                className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/12 bg-[#080B11] text-slate-200 hover:border-blue-400/50 active:scale-[0.97]"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    currentPassengers: selectedBus.currentPassengers + 1,
+                  })
+                }
+                className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/12 bg-[#080B11] text-slate-200 hover:border-blue-400/50 active:scale-[0.97]"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    currentPassengers: selectedBus.currentPassengers + 5,
+                  })
+                }
+                className="min-h-[44px] rounded-xl border border-white/12 bg-[#080B11] font-mono text-xs font-bold text-slate-200 hover:border-blue-400/50 active:scale-[0.97]"
+              >
+                +5
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    currentPassengers: selectedBus.capacity,
+                    expectedAlighting: 0,
+                  })
+                }
+                className="min-h-[44px] rounded-xl border border-red-400/40 bg-red-500/15 text-[11px] font-bold text-red-200 hover:bg-red-500/25 active:scale-[0.97]"
+              >
+                Full
+              </button>
+            </div>
+          </div>
+
+          {/* Expected Alighting Counter */}
+          <div className="p-4">
+            <div className="mb-2.5 flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-white">
+                <Bus className="h-4 w-4 text-emerald-400" />
+                Expected Alighting Next Stop
+              </span>
+              <span className="font-mono text-sm font-bold tabular-nums text-emerald-400">
+                +{selectedBus.expectedAlighting}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    expectedAlighting: selectedBus.expectedAlighting - 5,
+                  })
+                }
+                className="min-h-[44px] rounded-xl border border-white/12 bg-[#080B11] font-mono text-xs font-bold text-slate-200 hover:border-emerald-400/50 active:scale-[0.97]"
+              >
+                -5
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    expectedAlighting: selectedBus.expectedAlighting - 1,
+                  })
+                }
+                className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/12 bg-[#080B11] text-slate-200 hover:border-emerald-400/50 active:scale-[0.97]"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    expectedAlighting: selectedBus.expectedAlighting + 1,
+                  })
+                }
+                className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/12 bg-[#080B11] text-slate-200 hover:border-emerald-400/50 active:scale-[0.97]"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateBusOccupancy(selectedBus.id, {
+                    expectedAlighting: selectedBus.expectedAlighting + 5,
+                  })
+                }
+                className="min-h-[44px] rounded-xl border border-white/12 bg-[#080B11] font-mono text-xs font-bold text-slate-200 hover:border-emerald-400/50 active:scale-[0.97]"
+              >
+                +5
+              </button>
+            </div>
+          </div>
         </div>
+      )}
+
+      {/* Live Map Preview */}
+      <div className="obsidian-card p-3.5">
+        <div className="mb-2.5 flex items-center justify-between px-1 text-xs">
+          <span className="flex items-center gap-1.5 font-semibold text-white">
+            <Navigation className="h-3.5 w-3.5 text-[#60A5FA]" />
+            Bus {selectedBus?.routeNumber} Position
+          </span>
+          <span className="font-mono text-[11px] text-[#9CA3AF]">
+            {selectedBus?.lat.toFixed(4)}, {selectedBus?.lng.toFixed(4)}
+          </span>
+        </div>
+        <BengaluruMap
+          mode="passenger"
+          stops={stops}
+          stopsById={stopsById}
+          routes={routes}
+          routesById={routesById}
+          buses={buses}
+          trafficDelays={trafficDelays}
+          trackedBusId={selectedBus?.id}
+          focusStopId={routesById[selectedBus?.routeId ?? '']?.stopIds[0]}
+          heightClass="h-[340px]"
+          resizeTrigger={unlocked ? 'unlocked' : 'locked'}
+        />
       </div>
     </div>
   );

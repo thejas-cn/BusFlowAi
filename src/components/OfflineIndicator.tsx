@@ -10,7 +10,7 @@ export const OfflineIndicator: React.FC = () => {
   return (
     <div
       role="status"
-      className="fixed bottom-20 left-3 z-[920] flex items-center gap-2 rounded-xl border border-amber-400/50 bg-[#0B192C]/95 px-3.5 py-2 text-xs font-semibold text-amber-200 shadow-xl backdrop-blur-md lg:bottom-6 lg:left-6"
+      className="fixed bottom-24 left-3 z-[920] flex items-center gap-2 rounded-full border border-amber-400/40 bg-[#0E121B] px-3.5 py-2 text-xs font-semibold text-amber-200 shadow-xl lg:bottom-6 lg:left-6"
     >
       <WifiOff className="h-3.5 w-3.5 shrink-0 text-amber-400" />
       <span>Offline Mode — Cached BMTC data active</span>

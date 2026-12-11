@@ -95,62 +95,62 @@ export const DepotDataManager: React.FC = () => {
       {/* Form: Add New BMTC Bus / Route */}
       <form
         onSubmit={handleAddBus}
-        className="space-y-4 rounded-2xl border border-white/10 bg-[#112240]/90 p-5 lg:col-span-5"
+        className="obsidian-card space-y-4 p-5 lg:col-span-5"
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00D2C6]/15 text-[#00D2C6]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-400/30 bg-blue-500/15 text-[#60A5FA]">
             <Bus className="h-4 w-4" />
           </div>
           <div>
             <h3 className="font-display text-base font-bold text-white">
               Add BMTC Bus & Route
             </h3>
-            <p className="text-xs text-slate-400">
-              Deploy a new vehicle immediately into live city telemetry
+            <p className="text-xs text-[#9CA3AF]">
+              Deploy a new vehicle into live city telemetry
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Bus Fleet Code</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Bus Fleet Code</label>
             <input
               type="text"
               required
               value={busCode}
               onChange={(e) => setBusCode(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Route Number</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Route Number</label>
             <input
               type="text"
               required
               value={routeNumber}
               onChange={(e) => setRouteNumber(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs text-slate-300">Corridor Name</label>
+          <label className="mb-1 block text-xs text-[#9CA3AF]">Corridor Name</label>
           <input
             type="text"
             value={routeName}
             onChange={(e) => setRouteName(e.target.value)}
-            className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+            className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 text-xs text-white focus:border-blue-500 focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Origin Stop</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Origin Stop</label>
             <select
               value={originStopId}
               onChange={(e) => setOriginStopId(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 text-xs text-white focus:border-blue-500 focus:outline-none"
             >
               {nonDepotStops.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -160,11 +160,11 @@ export const DepotDataManager: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Destination Stop</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Destination Stop</label>
             <select
               value={destinationStopId}
               onChange={(e) => setDestinationStopId(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 text-xs text-white focus:border-blue-500 focus:outline-none"
             >
               {nonDepotStops.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -177,43 +177,43 @@ export const DepotDataManager: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Capacity</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Capacity</label>
             <input
               type="number"
               min={10}
               max={100}
               value={capacity}
               onChange={(e) => setCapacity(Number(e.target.value))}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Current Pax</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Current Pax</label>
             <input
               type="number"
               min={0}
               max={100}
               value={currentPassengers}
               onChange={(e) => setCurrentPassengers(Number(e.target.value))}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Alighting</label>
+            <label className="mb-1 block text-xs text-[#9CA3AF]">Alighting</label>
             <input
               type="number"
               min={0}
               max={100}
               value={expectedAlighting}
               onChange={(e) => setExpectedAlighting(Number(e.target.value))}
-              className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-4 py-2.5 text-xs font-bold text-[#071324] transition hover:bg-[#19e3d7]"
+          className="btn-electric-pill flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-white"
         >
           <Plus className="h-4 w-4" />
           <span>Add Bus to Live Fleet</span>
@@ -221,31 +221,33 @@ export const DepotDataManager: React.FC = () => {
       </form>
 
       {/* Bulk JSON / CSV Dataset Importer */}
-      <div className="space-y-4 rounded-2xl border border-white/10 bg-[#112240]/90 p-5 lg:col-span-7">
+      <div className="obsidian-card space-y-4 p-5 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/15 text-amber-300">
               <FileJson className="h-4 w-4" />
             </div>
             <div>
               <h3 className="font-display text-base font-bold text-white">
                 Feed Custom BMTC Dataset (JSON / CSV)
               </h3>
-              <p className="text-xs text-slate-400">
-                Paste or upload stops and active vehicles into the shared simulation
+              <p className="text-xs text-[#9CA3AF]">
+                Paste or upload stops and vehicles into the live network
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg bg-[#0B192C] p-1">
+          <div className="flex items-center gap-1 rounded-full border border-white/15 bg-[#080B11] p-1">
             <button
               type="button"
               onClick={() => {
                 setFormat('json');
                 setRawDataset(SAMPLE_JSON);
               }}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                format === 'json' ? 'bg-[#00D2C6] text-[#071324]' : 'text-slate-400 hover:text-white'
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                format === 'json'
+                  ? 'pill-segment-active text-white'
+                  : 'text-[#9CA3AF] hover:text-white'
               }`}
             >
               JSON
@@ -256,8 +258,10 @@ export const DepotDataManager: React.FC = () => {
                 setFormat('csv');
                 setRawDataset(SAMPLE_CSV);
               }}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                format === 'csv' ? 'bg-[#00D2C6] text-[#071324]' : 'text-slate-400 hover:text-white'
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                format === 'csv'
+                  ? 'pill-segment-active text-white'
+                  : 'text-[#9CA3AF] hover:text-white'
               }`}
             >
               CSV
@@ -269,15 +273,15 @@ export const DepotDataManager: React.FC = () => {
           value={rawDataset}
           onChange={(e) => setRawDataset(e.target.value)}
           rows={10}
-          className="w-full rounded-xl border border-white/12 bg-[#071324] p-3.5 font-mono text-xs text-slate-200 focus:border-[#00D2C6] focus:outline-none"
+          className="w-full rounded-2xl border border-white/10 bg-[#05070A] p-3.5 font-mono text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
         />
 
         {importStatus && (
           <div
-            className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+            className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-medium ${
               importStatus.ok
-                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                : 'border-red-500/35 bg-red-500/10 text-red-300'
+                ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
+                : 'border-red-400/35 bg-red-500/10 text-red-300'
             }`}
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -285,10 +289,10 @@ export const DepotDataManager: React.FC = () => {
           </div>
         )}
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 hover:bg-white/10">
             <Upload className="h-4 w-4" />
-            <span>Upload .json or .csv file</span>
+            <span>Upload .json or .csv</span>
             <input
               type="file"
               accept=".json,.csv,.txt"
@@ -300,7 +304,7 @@ export const DepotDataManager: React.FC = () => {
           <button
             type="button"
             onClick={handleImport}
-            className="min-h-[44px] rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-[#071324] transition hover:bg-emerald-400"
+            className="btn-electric-pill min-h-[46px] rounded-full px-6 text-xs font-semibold text-white"
           >
             Load Dataset into Live App
           </button>

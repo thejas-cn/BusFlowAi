@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Bus,
-  CheckCircle2,
+  Check,
   Clock,
   CloudRain,
   Database,
@@ -55,7 +55,6 @@ export const DepotDashboard: React.FC = () => {
     })
   );
 
-  // Highest-demand stop selected by default
   const highestDemandStop = useMemo(() => {
     const nonDepot = stops.filter((s) => !s.isDepot);
     return [...nonDepot].sort((a, b) => b.waitingDemand - a.waitingDemand)[0] ?? nonDepot[0];
@@ -82,13 +81,15 @@ export const DepotDashboard: React.FC = () => {
 
   const inspectedStop = stopsById[selectedStopId] ?? highestDemandStop;
 
-  // Find upcoming and alternative buses for inspected stop
   const stopBuses = useMemo(() => {
     if (!inspectedStop) return [];
     return buses
       .filter((b) => {
         const r = routesById[b.routeId];
-        return (b.status === 'active' || b.status === 'dispatched') && r?.stopIds.includes(inspectedStop.id);
+        return (
+          (b.status === 'active' || b.status === 'dispatched') &&
+          r?.stopIds.includes(inspectedStop.id)
+        );
       })
       .map((b) => ({
         bus: b,
@@ -124,41 +125,48 @@ export const DepotDashboard: React.FC = () => {
     { key: 'request_created', label: 'Request created' },
     { key: 'officer_review', label: 'Officer review' },
     { key: 'bus_dispatched', label: 'Bus dispatched' },
-    { key: 'passengers_notified', label: 'Passengers notified' },
+    { key: 'passengers_notified', label: 'Notified' },
   ];
 
   const getStageIndex = (stage: DispatchStage) => stages.findIndex((s) => s.key === stage);
 
+  const demandBarRatio = inspectedStop
+    ? Math.min(1, inspectedStop.waitingDemand / Math.max(1, inspectedStop.demandThreshold * 2))
+    : 0;
+
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-12 lg:pt-6">
-      {/* Control Room Top Status Bar */}
-      <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-[#112240]/90 p-4 shadow-xl lg:flex-row lg:items-center">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-3 sm:px-6 sm:pt-5">
+      {/* Control Room Top Hazard / Weather Bar */}
+      <div className="obsidian-card mb-5 flex flex-col justify-between gap-3 p-4 lg:flex-row lg:items-center">
         <div>
-          <h1 className="font-display text-lg font-bold text-white sm:text-xl">
-            BusFlowAI Control Dashboard · Bengaluru
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#60A5FA]">
+            BMTC Fleet Operations
+          </p>
+          <h1 className="font-display text-lg font-bold tracking-tight text-white sm:text-xl">
+            Bengaluru Control <span className="text-[#60A5FA]">Dashboard</span>
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Signed in as <span className="font-mono text-slate-200">{auth.officerEmail}</span>
+          <p className="mt-0.5 text-xs text-[#9CA3AF]">
+            Officer: <span className="font-mono text-slate-200">{auth.officerEmail}</span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Climate Hazard Badge */}
           <div
-            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
+            className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
               weather.hazardActive
-                ? 'border-amber-500/45 bg-amber-500/15 text-amber-200'
-                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                ? 'border-amber-400/45 bg-amber-400/12 text-amber-200'
+                : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
             }`}
           >
             {weather.hazardActive ? (
               weather.mode === 'extreme_heat' || weather.temperatureC >= 39 ? (
-                <Flame className="h-4 w-4 shrink-0 text-amber-400" />
+                <Flame className="h-3.5 w-3.5 shrink-0 text-amber-400" />
               ) : (
-                <CloudRain className="h-4 w-4 shrink-0 text-amber-400" />
+                <CloudRain className="h-3.5 w-3.5 shrink-0 text-amber-400" />
               )
             ) : (
-              <Sun className="h-4 w-4 shrink-0 text-emerald-400" />
+              <Sun className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
             )}
             <span>
               {weather.hazardActive
@@ -168,8 +176,8 @@ export const DepotDashboard: React.FC = () => {
           </div>
 
           {/* Live Clock */}
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B192C] px-3 py-2 font-mono text-xs font-semibold tabular-nums text-slate-200">
-            <Clock className="h-3.5 w-3.5 text-[#00D2C6]" />
+          <div className="flex items-center gap-1.5 rounded-full border border-white/12 bg-[#080B11] px-3.5 py-1.5 font-mono text-xs font-semibold tabular-nums text-slate-200">
+            <Clock className="h-3.5 w-3.5 text-[#60A5FA]" />
             <span>{nowClock} IST</span>
           </div>
 
@@ -177,7 +185,7 @@ export const DepotDashboard: React.FC = () => {
           <button
             type="button"
             onClick={logoutDepotOfficer}
-            className="flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-200"
+            className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-slate-200 transition-colors hover:border-red-400/45 hover:bg-red-500/10 hover:text-red-200"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Logout</span>
@@ -185,73 +193,73 @@ export const DepotDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Sub-navigation Tabs */}
-      <div className="mb-5 flex items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-[#112240]/75 p-1.5">
+      {/* Segmented Pill Sub-navigation */}
+      <div className="mb-5 flex w-full max-w-md items-center gap-1 rounded-full border border-white/15 bg-[#0C1018]/90 p-1">
         <button
           type="button"
           onClick={() => setActiveTab('control')}
-          className={`flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`flex min-h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${
             activeTab === 'control'
-              ? 'bg-[#00D2C6] text-[#071324]'
-              : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              ? 'pill-segment-active text-white'
+              : 'text-[#9CA3AF] hover:text-white'
           }`}
         >
-          <Radio className="h-4 w-4" />
+          <Radio className="h-3.5 w-3.5" />
           <span>Control Room</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('data')}
-          className={`flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`flex min-h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${
             activeTab === 'data'
-              ? 'bg-[#00D2C6] text-[#071324]'
-              : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              ? 'pill-segment-active text-white'
+              : 'text-[#9CA3AF] hover:text-white'
           }`}
         >
-          <Database className="h-4 w-4" />
-          <span>BMTC Data Manager</span>
+          <Database className="h-3.5 w-3.5" />
+          <span>Data Manager</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('settings')}
-          className={`flex min-h-[40px] items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`flex min-h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors ${
             activeTab === 'settings'
-              ? 'bg-[#00D2C6] text-[#071324]'
-              : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              ? 'pill-segment-active text-white'
+              : 'text-[#9CA3AF] hover:text-white'
           }`}
         >
-          <Settings className="h-4 w-4" />
-          <span>Access Settings</span>
+          <Settings className="h-3.5 w-3.5" />
+          <span>Access</span>
         </button>
       </div>
 
       {activeTab === 'data' && <DepotDataManager />}
 
       {activeTab === 'settings' && (
-        <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#112240]/90 p-6">
+        <div className="obsidian-card mx-auto max-w-2xl p-6">
           <OfficialAccessPanel requirePin={false} />
         </div>
       )}
 
       {activeTab === 'control' && (
         <div className="space-y-6">
-          {/* Top Grid: Live Route Map + Demand & Emergency Dispatch Panels */}
+          {/* Top Balanced 2-Column Grid */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            {/* Live Bengaluru Route Map */}
-            <div className="rounded-2xl border border-white/10 bg-[#112240]/90 p-4 lg:col-span-7">
+            {/* Interactive Bengaluru Route Map */}
+            <div className="obsidian-card p-4 lg:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-base font-bold text-white">
                     City-Wide Live Route & Demand Map
                   </h2>
-                  <p className="text-xs text-slate-400">
-                    Click any BMTC stop to inspect queue pressure and bus availability
+                  <p className="text-xs text-[#9CA3AF]">
+                    Tap any stop to inspect queue pressure and active BMTC buses
                   </p>
                 </div>
                 <select
                   value={selectedStopId}
                   onChange={(e) => setSelectedStopId(e.target.value)}
-                  className="min-h-[36px] rounded-lg border border-white/15 bg-[#0B192C] px-3 text-xs text-slate-200 focus:border-[#00D2C6] focus:outline-none"
+                  className="min-h-[38px] max-w-full rounded-full border border-white/15 bg-[#080B11] px-3.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
                   aria-label="Inspect BMTC Stop"
                 >
                   {stops
@@ -275,22 +283,25 @@ export const DepotDashboard: React.FC = () => {
                 selectedStopId={selectedStopId}
                 onSelectStop={(id) => setSelectedStopId(id)}
                 activeDispatch={primaryDispatchRequest}
-                heightClass="h-[460px]"
+                heightClass="h-[340px] sm:h-[420px]"
+                resizeTrigger={activeTab}
               />
             </div>
 
-            {/* Right Column: Stop Demand Panel + Human-in-the-Loop Emergency Dispatch Card */}
+            {/* Right Column: Stop Demand + Emergency Dispatch Approval */}
             <div className="space-y-5 lg:col-span-5">
-              {/* Demand Panel */}
+              {/* Stop Demand Panel */}
               {inspectedStop && (
-                <div className="rounded-2xl border border-white/10 bg-[#112240]/90 p-5">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="obsidian-card divide-y divide-white/10">
+                  <div className="flex items-start justify-between gap-3 p-5">
                     <div>
-                      <p className="text-xs font-medium text-[#00D2C6]">Stop Demand Telemetry</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#60A5FA]">
+                        Stop Demand Telemetry
+                      </p>
                       <h2 className="mt-0.5 font-display text-xl font-bold text-white">
                         {inspectedStop.name}
                       </h2>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#9CA3AF]">
                         {inspectedStop.area} · {inspectedStop.code}
                       </p>
                     </div>
@@ -298,15 +309,15 @@ export const DepotDashboard: React.FC = () => {
                       <p className="font-mono text-2xl font-bold tabular-nums text-white">
                         {inspectedStop.waitingDemand}
                       </p>
-                      <p className="text-[11px] text-slate-400">Waiting passengers</p>
+                      <p className="text-[11px] text-[#9CA3AF]">Waiting pax</p>
                     </div>
                   </div>
 
-                  {/* Demand Vote Bar */}
-                  <div className="mt-4">
-                    <div className="mb-1.5 flex items-center justify-between text-xs">
-                      <span className="text-slate-300">
-                        Demand vs alert threshold ({inspectedStop.demandThreshold} pax)
+                  {/* GPU scaleX Demand Threshold Bar */}
+                  <div className="p-5">
+                    <div className="mb-2 flex items-center justify-between text-xs">
+                      <span className="text-[#9CA3AF]">
+                        Threshold ({inspectedStop.demandThreshold} pax)
                       </span>
                       <span
                         className={`font-semibold ${
@@ -316,37 +327,29 @@ export const DepotDashboard: React.FC = () => {
                         }`}
                       >
                         {inspectedStop.waitingDemand >= inspectedStop.demandThreshold
-                          ? 'Surge threshold exceeded'
+                          ? 'Surge exceeded'
                           : 'Normal flow'}
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${
+                        className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${
                           inspectedStop.waitingDemand >= inspectedStop.demandThreshold
-                            ? 'bg-red-500'
-                            : 'bg-emerald-500'
+                            ? 'bg-red-400'
+                            : 'bg-emerald-400'
                         }`}
-                        style={{
-                          width: `${Math.min(
-                            100,
-                            Math.round(
-                              (inspectedStop.waitingDemand /
-                                Math.max(1, inspectedStop.demandThreshold * 2)) *
-                                100
-                            )
-                          )}%`,
-                        }}
+                        style={{ transform: `scaleX(${Math.max(0.04, demandBarRatio)})` }}
                       />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-slate-400">
-                      Demand votes track waiting queue only · Voting ≠ a seat
+                    <p className="mt-2 text-[11px] text-[#9CA3AF]">
+                      Queue votes estimate waiting crowd · Voting ≠ a seat
                     </p>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-3.5 text-xs">
-                    <div className="rounded-xl border border-white/10 bg-[#0B192C] p-3">
-                      <p className="text-[11px] text-slate-400">Upcoming Bus</p>
+                  {/* Upcoming vs Replacement Comparison */}
+                  <div className="grid grid-cols-2 divide-x divide-white/10 text-xs">
+                    <div className="p-4">
+                      <p className="text-[11px] text-[#9CA3AF]">Upcoming Bus</p>
                       {upcomingForStop ? (
                         <>
                           <p className="mt-1 font-display text-sm font-bold text-white">
@@ -359,104 +362,95 @@ export const DepotDashboard: React.FC = () => {
                           >
                             {upcomingForStop.available === 0
                               ? 'Full (0 seats)'
-                              : `${upcomingForStop.available} seats free`}
+                              : `${upcomingForStop.available} free`}
                           </p>
                         </>
                       ) : (
-                        <p className="mt-1 text-slate-400">No active bus near stop</p>
+                        <p className="mt-1 text-[#9CA3AF]">No bus nearby</p>
                       )}
                     </div>
-
-                    <div className="rounded-xl border border-white/10 bg-[#0B192C] p-3">
-                      <p className="text-[11px] text-slate-400">Nearby Replacement</p>
+                    <div className="p-4">
+                      <p className="text-[11px] text-[#9CA3AF]">Replacement</p>
                       {replacementForStop ? (
                         <>
                           <p className="mt-1 font-display text-sm font-bold text-white">
                             Bus {replacementForStop.bus.routeNumber}
                           </p>
                           <p className="mt-0.5 font-mono text-xs font-semibold text-emerald-400">
-                            {replacementForStop.available} seats · {replacementForStop.bus.etaMinutes}{' '}
-                            min
+                            {replacementForStop.available} seats ·{' '}
+                            {replacementForStop.bus.etaMinutes}m
                           </p>
                         </>
                       ) : (
-                        <p className="mt-1 text-amber-300">Standby Bus 24C ready</p>
+                        <p className="mt-1 font-medium text-amber-300">Standby Bus 24C</p>
                       )}
                     </div>
                   </div>
 
                   {!dispatchRequests.some((r) => r.stopId === inspectedStop.id) && (
-                    <button
-                      type="button"
-                      onClick={() => createManualDispatchRequest(inspectedStop.id)}
-                      className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20"
-                    >
-                      <ShieldAlert className="h-4 w-4" />
-                      <span>Create Emergency Dispatch Request for {inspectedStop.name}</span>
-                    </button>
+                    <div className="p-4">
+                      <button
+                        type="button"
+                        onClick={() => createManualDispatchRequest(inspectedStop.id)}
+                        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/20"
+                      >
+                        <ShieldAlert className="h-4 w-4" />
+                        <span>Queue Emergency Dispatch for {inspectedStop.name}</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               )}
 
-              {/* Emergency Dispatch Request Card (Human-in-the-Loop) */}
+              {/* Emergency Dispatch Request Card */}
               {primaryDispatchRequest ? (
-                <div className="rounded-2xl border border-amber-500/40 bg-[#112240]/95 p-5 shadow-xl">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="obsidian-card divide-y divide-white/10 border-amber-400/35">
+                  <div className="flex items-start justify-between gap-3 p-5">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
-                        <AlertTriangle className="h-5 w-5" />
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300">
+                        <AlertTriangle className="h-4 w-4" />
                       </div>
                       <div>
                         <h3 className="font-display text-base font-bold text-white">
-                          Emergency Dispatch Request
+                          Emergency Dispatch
                         </h3>
-                        <p className="text-xs text-slate-400">
-                          Human-in-the-Loop Approval · {primaryDispatchRequest.stopName}
+                        <p className="text-xs text-[#9CA3AF]">
+                          {primaryDispatchRequest.stopName} · Human approval
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-md bg-red-500/20 px-2 py-1 text-[11px] font-bold text-red-300">
-                      Priority: {primaryDispatchRequest.priority}
+                    <span className="rounded-full bg-red-500/15 px-2.5 py-1 text-[11px] font-bold text-red-300">
+                      {primaryDispatchRequest.priority}
                     </span>
                   </div>
 
-                  <div className="mt-4 space-y-2 rounded-xl border border-white/10 bg-[#0B192C] p-3.5 text-xs">
+                  <div className="space-y-2 p-4 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Hazard trigger</span>
+                      <span className="text-[#9CA3AF]">Hazard trigger</span>
                       <span className="text-right font-medium text-amber-200">
                         {primaryDispatchRequest.hazardType}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Recommended action</span>
-                      <span className="text-right font-semibold text-[#00D2C6]">
+                      <span className="text-[#9CA3AF]">Recommended</span>
+                      <span className="text-right font-semibold text-[#60A5FA]">
                         {primaryDispatchRequest.recommendedAction}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Approval role</span>
-                      <span className="font-medium text-slate-200">
-                        {primaryDispatchRequest.approvalRole}
                       </span>
                     </div>
                   </div>
 
-                  {/* 4-Stage Interactive Workflow Tracker */}
-                  <div className="mt-4">
-                    <p className="mb-2 text-[11px] font-medium text-slate-400">
-                      Dispatch Workflow Progress
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="p-4">
+                    <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {stages.map((st, idx) => {
                         const currentIdx = getStageIndex(primaryDispatchRequest.stage);
                         const done = idx <= currentIdx;
                         return (
                           <div
                             key={st.key}
-                            className={`rounded-lg border p-2 text-center text-[11px] font-medium transition ${
+                            className={`rounded-full border px-2 py-1.5 text-center text-[11px] font-medium ${
                               done
-                                ? 'border-[#00D2C6]/50 bg-[#00D2C6]/15 text-[#00D2C6]'
-                                : 'border-white/10 bg-[#0B192C] text-slate-500'
+                                ? 'border-blue-400/45 bg-blue-500/15 text-[#93C5FD]'
+                                : 'border-white/10 bg-[#080B11] text-[#9CA3AF]'
                             }`}
                           >
                             {st.label}
@@ -464,81 +458,132 @@ export const DepotDashboard: React.FC = () => {
                         );
                       })}
                     </div>
-                  </div>
 
-                  {primaryDispatchRequest.stage === 'bus_dispatched' ||
-                  primaryDispatchRequest.stage === 'passengers_notified' ? (
-                    <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-xs font-semibold text-emerald-200">
-                      <span className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                        Bus 24C dispatched & passengers notified
-                      </span>
-                      <span className="font-mono text-[11px] text-emerald-300">
-                        {primaryDispatchRequest.approvedAt ?? 'Active'}
-                      </span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => approveEmergencyDispatch(primaryDispatchRequest.id)}
-                      className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-4 py-3 text-xs font-bold text-[#071324] shadow-lg shadow-[#00D2C6]/20 transition hover:bg-[#19e3d7]"
-                    >
-                      <ShieldCheck className="h-4 w-4" />
-                      <span>Approve Emergency Dispatch</span>
-                    </button>
-                  )}
+                    {primaryDispatchRequest.stage === 'bus_dispatched' ||
+                    primaryDispatchRequest.stage === 'passengers_notified' ? (
+                      <div className="flex items-center justify-between gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-4 py-3 text-xs font-semibold text-emerald-200">
+                        <span className="flex items-center gap-2">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#05070A]">
+                            <Check className="h-3 w-3 stroke-[3]" />
+                          </span>
+                          Bus 24C dispatched & notified
+                        </span>
+                        <span className="font-mono text-[11px] text-emerald-300">
+                          {primaryDispatchRequest.approvedAt ?? 'Active'}
+                        </span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => approveEmergencyDispatch(primaryDispatchRequest.id)}
+                        className="btn-electric-pill flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-white"
+                      >
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>Approve Emergency Dispatch</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-white/10 bg-[#112240]/80 p-5 text-xs text-slate-300">
-                  No active emergency dispatch alerts. Select any crowded stop or trigger a demo
-                  scenario to review dispatch approvals.
+                <div className="obsidian-card p-5 text-xs text-[#9CA3AF]">
+                  No active emergency dispatch alerts. Select a crowded stop or trigger a demo
+                  scenario to inspect dispatch approvals.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Fleet Occupancy Table & Conductor Simulator */}
-          <div className="rounded-2xl border border-white/10 bg-[#112240]/90 p-5">
+          {/* Fleet Occupancy Section (Responsive Stacked Cards on Mobile + Table on Desktop) */}
+          <div className="obsidian-card p-5">
             <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-display text-lg font-bold text-white">
-                  Fleet Occupancy & Conductor Capacity Simulator
+                  Fleet Occupancy & Conductor Simulator
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-[#9CA3AF]">
                   Formula:{' '}
                   <span className="font-mono text-slate-200">
-                    Available = Capacity − Current Passengers + Expected Alighting
+                    Available = Capacity − Current + Alighting
                   </span>
                 </p>
               </div>
 
               <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
                 <input
                   type="text"
                   value={fleetSearch}
                   onChange={(e) => setFleetSearch(e.target.value)}
-                  placeholder="Filter by route or bus code..."
-                  className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B192C] pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-[#00D2C6] focus:outline-none"
+                  placeholder="Filter route or bus code..."
+                  className="min-h-[42px] w-full rounded-full border border-white/12 bg-[#080B11] pl-10 pr-4 text-xs text-white placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+            {/* Mobile Stacked Cards (zero horizontal overflow) */}
+            <div className="divide-y divide-white/10 md:hidden">
+              {filteredBuses.map((bus) => {
+                const available = calculateAvailableCapacity(
+                  bus.capacity,
+                  bus.currentPassengers,
+                  bus.expectedAlighting
+                );
+                const crowd = getCrowdLevel(available, bus.capacity);
+                return (
+                  <div key={bus.id} className="space-y-3 py-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-display text-sm font-bold text-white">
+                          Route {bus.routeNumber}{' '}
+                          <span className="font-mono text-xs font-normal text-[#9CA3AF]">
+                            · {bus.busCode}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-[#9CA3AF]">
+                          {bus.status === 'standby'
+                            ? 'Standby at Depot'
+                            : bus.status === 'dispatched'
+                            ? 'Emergency Dispatched'
+                            : `${crowd} · ${available} seats free`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setConductorModalBusId(bus.id)}
+                        className="min-h-[38px] rounded-full border border-white/15 bg-white/5 px-3 text-[11px] font-semibold text-[#93C5FD]"
+                      >
+                        Adjust
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-[#9CA3AF]">
+                        Onboard: <strong className="font-mono text-white">{bus.currentPassengers}/{bus.capacity}</strong>
+                      </span>
+                      <span className="text-[#9CA3AF]">
+                        Alighting: <strong className="font-mono text-emerald-400">+{bus.expectedAlighting}</strong>
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Fleet Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-[11px] font-semibold text-slate-400">
+                  <tr className="border-b border-white/10 text-[11px] font-semibold text-[#9CA3AF]">
                     <th className="py-3 pr-3">Bus</th>
                     <th className="py-3 pr-3">Route</th>
-                    <th className="py-3 pr-3 text-right">Capacity</th>
-                    <th className="py-3 pr-3 text-center">Current Passengers</th>
-                    <th className="py-3 pr-3 text-center">Expected Alighting</th>
-                    <th className="py-3 pr-3 text-right">Available Capacity</th>
+                    <th className="py-3 pr-3 text-right">Cap</th>
+                    <th className="py-3 pr-3 text-center">Current</th>
+                    <th className="py-3 pr-3 text-center">Alighting</th>
+                    <th className="py-3 pr-3 text-right">Available</th>
                     <th className="py-3 pr-3">Status</th>
                     <th className="py-3 text-right">Conductor</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/8">
+                <tbody className="divide-y divide-white/[0.08]">
                   {filteredBuses.map((bus) => {
                     const available = calculateAvailableCapacity(
                       bus.capacity,
@@ -549,10 +594,10 @@ export const DepotDashboard: React.FC = () => {
                     const route = routesById[bus.routeId];
 
                     return (
-                      <tr key={bus.id} className="transition hover:bg-white/[0.03]">
+                      <tr key={bus.id} className="transition-colors hover:bg-white/[0.03]">
                         <td className="py-3 pr-3">
                           <div className="flex items-center gap-2">
-                            <Bus className="h-4 w-4 shrink-0 text-[#00D2C6]" />
+                            <Bus className="h-4 w-4 shrink-0 text-[#60A5FA]" />
                             <span className="font-mono font-semibold text-white">
                               {bus.busCode}
                             </span>
@@ -560,7 +605,7 @@ export const DepotDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 pr-3">
                           <p className="font-semibold text-slate-100">Route {bus.routeNumber}</p>
-                          <p className="max-w-[200px] truncate text-[11px] text-slate-400">
+                          <p className="max-w-[200px] truncate text-[11px] text-[#9CA3AF]">
                             {route?.name}
                           </p>
                         </td>
@@ -576,7 +621,7 @@ export const DepotDashboard: React.FC = () => {
                                   currentPassengers: bus.currentPassengers - 1,
                                 })
                               }
-                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-[#0B192C] text-slate-300 hover:border-[#00D2C6] hover:text-white"
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-[#080B11] text-slate-300 hover:border-blue-400"
                               aria-label={`Decrease current passengers for ${bus.routeNumber}`}
                             >
                               <Minus className="h-3 w-3" />
@@ -591,7 +636,7 @@ export const DepotDashboard: React.FC = () => {
                                   currentPassengers: bus.currentPassengers + 1,
                                 })
                               }
-                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-[#0B192C] text-slate-300 hover:border-[#00D2C6] hover:text-white"
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-[#080B11] text-slate-300 hover:border-blue-400"
                               aria-label={`Increase current passengers for ${bus.routeNumber}`}
                             >
                               <Plus className="h-3 w-3" />
@@ -607,12 +652,12 @@ export const DepotDashboard: React.FC = () => {
                                   expectedAlighting: bus.expectedAlighting - 1,
                                 })
                               }
-                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-[#0B192C] text-slate-300 hover:border-[#00D2C6] hover:text-white"
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-[#080B11] text-slate-300 hover:border-emerald-400"
                               aria-label={`Decrease expected alighting for ${bus.routeNumber}`}
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="w-8 text-center font-mono font-bold tabular-nums text-emerald-300">
+                            <span className="w-8 text-center font-mono font-bold tabular-nums text-emerald-400">
                               +{bus.expectedAlighting}
                             </span>
                             <button
@@ -622,7 +667,7 @@ export const DepotDashboard: React.FC = () => {
                                   expectedAlighting: bus.expectedAlighting + 1,
                                 })
                               }
-                              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-[#0B192C] text-slate-300 hover:border-[#00D2C6] hover:text-white"
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-[#080B11] text-slate-300 hover:border-emerald-400"
                               aria-label={`Increase expected alighting for ${bus.routeNumber}`}
                             >
                               <Plus className="h-3 w-3" />
@@ -644,9 +689,9 @@ export const DepotDashboard: React.FC = () => {
                         </td>
                         <td className="py-3 pr-3">
                           {bus.status === 'standby' ? (
-                            <span className="font-semibold text-amber-300">Standby at Depot</span>
+                            <span className="font-semibold text-amber-300">Standby</span>
                           ) : bus.status === 'dispatched' ? (
-                            <span className="font-semibold text-[#00D2C6]">Emergency Dispatched</span>
+                            <span className="font-semibold text-[#60A5FA]">Dispatched</span>
                           ) : (
                             <span
                               className={`font-semibold ${
@@ -665,7 +710,7 @@ export const DepotDashboard: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setConductorModalBusId(bus.id)}
-                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-white/12 bg-[#0B192C] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-[#00D2C6] hover:text-[#00D2C6]"
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-[11px] font-semibold text-slate-200 hover:border-blue-400 hover:text-[#60A5FA]"
                           >
                             <Sliders className="h-3 w-3" />
                             <span>Update</span>
@@ -683,11 +728,11 @@ export const DepotDashboard: React.FC = () => {
 
       {/* Conductor Occupancy Update Modal */}
       {modalBus && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#112240] p-5 shadow-2xl">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-4">
+          <div className="obsidian-card w-full max-w-md p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#00D2C6]">Conductor Ticket Sync</p>
+                <p className="text-xs font-semibold text-[#60A5FA]">Conductor Ticket Sync</p>
                 <h3 className="font-display text-lg font-bold text-white">
                   Route {modalBus.routeNumber} · {modalBus.busCode}
                 </h3>
@@ -695,7 +740,7 @@ export const DepotDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConductorModalBusId(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-slate-300 hover:text-white"
                 aria-label="Close conductor modal"
               >
                 <X className="h-4 w-4" />
@@ -705,7 +750,7 @@ export const DepotDashboard: React.FC = () => {
             <div className="mt-4 space-y-4">
               <div>
                 <div className="mb-1 flex justify-between text-xs">
-                  <span className="text-slate-300">Current Passengers Onboard</span>
+                  <span className="text-[#9CA3AF]">Current Passengers Onboard</span>
                   <span className="font-mono font-bold text-white">
                     {modalBus.currentPassengers} / {modalBus.capacity}
                   </span>
@@ -720,14 +765,14 @@ export const DepotDashboard: React.FC = () => {
                       currentPassengers: Number(e.target.value),
                     })
                   }
-                  className="w-full accent-[#00D2C6]"
+                  className="w-full accent-blue-500"
                 />
               </div>
 
               <div>
                 <div className="mb-1 flex justify-between text-xs">
-                  <span className="text-slate-300">Expected Passengers Getting Down</span>
-                  <span className="font-mono font-bold text-emerald-300">
+                  <span className="text-[#9CA3AF]">Expected Passengers Getting Down</span>
+                  <span className="font-mono font-bold text-emerald-400">
                     +{modalBus.expectedAlighting}
                   </span>
                 </div>
@@ -745,9 +790,9 @@ export const DepotDashboard: React.FC = () => {
                 />
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-[#0B192C] p-3.5 text-xs">
-                <p className="text-slate-400">Live Capacity Prediction</p>
-                <p className="mt-1 font-mono text-base font-bold text-[#00D2C6]">
+              <div className="rounded-2xl border border-white/10 bg-[#080B11] p-3.5 text-xs">
+                <p className="text-[#9CA3AF]">Live Capacity Prediction</p>
+                <p className="mt-1 font-mono text-base font-bold text-[#60A5FA]">
                   {modalBus.capacity} − {modalBus.currentPassengers} + {modalBus.expectedAlighting}{' '}
                   ={' '}
                   {calculateAvailableCapacity(
@@ -759,7 +804,7 @@ export const DepotDashboard: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-2.5">
                 <button
                   type="button"
                   onClick={() =>
@@ -768,15 +813,15 @@ export const DepotDashboard: React.FC = () => {
                       expectedAlighting: 0,
                     })
                   }
-                  className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/15 px-3 text-xs font-semibold text-red-200 hover:bg-red-500/25"
+                  className="flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-full border border-red-400/40 bg-red-500/15 px-3 text-xs font-semibold text-red-200 hover:bg-red-500/25"
                 >
                   <Users className="h-3.5 w-3.5" />
-                  Mark Full (50/50)
+                  Mark Full
                 </button>
                 <button
                   type="button"
                   onClick={() => setConductorModalBusId(null)}
-                  className="min-h-[44px] flex-1 rounded-xl bg-[#00D2C6] px-4 text-xs font-bold text-[#071324]"
+                  className="btn-electric-pill min-h-[46px] flex-1 rounded-full px-4 text-xs font-semibold text-white"
                 >
                   Done
                 </button>

@@ -58,7 +58,7 @@ export const StopCombobox: React.FC<StopComboboxProps> = ({
   return (
     <div ref={wrapperRef} className="relative">
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <label className="text-xs font-medium text-slate-300">{label}</label>
+        <label className="text-xs font-medium text-[#9CA3AF]">{label}</label>
         {rightAction}
       </div>
 
@@ -68,28 +68,28 @@ export const StopCombobox: React.FC<StopComboboxProps> = ({
           setOpen((prev) => !prev);
           setQuery('');
         }}
-        className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-white/12 bg-[#0B192C] px-3.5 py-2.5 text-left transition hover:border-[#00D2C6]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2C6]"
+        className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#080B11] px-3.5 py-2.5 text-left transition-colors hover:border-blue-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <MapPin className="h-4 w-4 shrink-0 text-[#00D2C6]" />
+          <MapPin className="h-4 w-4 shrink-0 text-[#60A5FA]" />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-white">{selectedStop?.name}</p>
-            <p className="truncate text-[11px] text-slate-400">
+            <p className="truncate text-[11px] text-[#9CA3AF]">
               {selectedStop?.area} · {selectedStop?.zone} · {selectedStop?.waitingDemand ?? 0} waiting
             </p>
           </div>
         </div>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+          className={`h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-[600] overflow-hidden rounded-xl border border-white/15 bg-[#0E1E38] shadow-2xl">
-          <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2.5">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-[600] overflow-hidden rounded-2xl border border-white/12 bg-[#0E121B] shadow-2xl">
+          <div className="flex items-center gap-2 border-b border-white/10 px-3.5 py-2.5">
+            <Search className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
             <input
               type="text"
               value={query}
@@ -99,9 +99,9 @@ export const StopCombobox: React.FC<StopComboboxProps> = ({
               autoFocus
             />
           </div>
-          <div className="max-h-60 overflow-y-auto py-1">
+          <div className="max-h-60 overflow-y-auto divide-y divide-white/[0.06] py-1">
             {filtered.length === 0 ? (
-              <div className="px-4 py-3 text-xs text-slate-400">No matching BMTC stops found.</div>
+              <div className="px-4 py-3 text-xs text-[#9CA3AF]">No matching BMTC stops found.</div>
             ) : (
               filtered.map((stop) => {
                 const active = stop.id === selectedStop?.id;
@@ -113,21 +113,25 @@ export const StopCombobox: React.FC<StopComboboxProps> = ({
                       onChange(stop.id);
                       setOpen(false);
                     }}
-                    className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition ${
-                      active ? 'bg-[#00D2C6]/15 text-[#00D2C6]' : 'text-slate-200 hover:bg-white/5'
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left transition-colors ${
+                      active ? 'bg-blue-500/15 text-[#60A5FA]' : 'text-slate-200 hover:bg-white/5'
                     }`}
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{stop.name}</p>
-                      <p className="truncate text-[11px] text-slate-400">
+                      <p className="truncate text-[11px] text-[#9CA3AF]">
                         {stop.area} · {stop.zone} · {stop.code}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                      <span className="font-mono text-[11px] tabular-nums text-[#9CA3AF]">
                         {stop.waitingDemand} pax
                       </span>
-                      {active && <Check className="h-4 w-4 text-[#00D2C6]" />}
+                      {active && (
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#05070A]">
+                          <Check className="h-3 w-3 stroke-[3]" />
+                        </span>
+                      )}
                     </div>
                   </button>
                 );

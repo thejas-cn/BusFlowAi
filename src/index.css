@@ -1,19 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  html, body {
+  html,
+  body {
     font-family: var(--font-sans);
-    background-color: #071324;
-    color: #f1f5f9;
+    background-color: #05070a;
+    color: #f8fafc;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
     font-family: var(--font-display);
   }
 }
@@ -22,16 +29,51 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom Leaflet dark theme adjustments & smooth marker motion */
+/* Static, zero-lag electric-blue top ambient glow fading cleanly to obsidian #05070A */
+.obsidian-ambient-glow {
+  background:
+    radial-gradient(ellipse 90% 42% at 62% -4%, rgba(147, 197, 253, 0.42) 0%, rgba(59, 130, 246, 0.34) 32%, rgba(29, 78, 216, 0.18) 56%, rgba(5, 7, 10, 0) 82%),
+    radial-gradient(ellipse 75% 36% at 28% 2%, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.16) 52%, rgba(5, 7, 10, 0) 85%);
+}
+
+/* Signature glossy electric-blue pill CTA (no animated shadows/blur) */
+.btn-electric-pill {
+  background: radial-gradient(circle at 50% 35%, #7dd3fc 0%, #3b82f6 44%, #1d4ed8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.btn-electric-pill:hover {
+  opacity: 0.96;
+}
+
+.btn-electric-pill:active {
+  transform: scale(0.98);
+}
+
+/* Segmented active pill (Zentra reference "Premium" gradient pill) */
+.pill-segment-active {
+  background: radial-gradient(circle at 50% 30%, #93c5fd 0%, #3b82f6 52%, #1d4ed8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* Unified obsidian surface card */
+.obsidian-card {
+  background-color: rgba(14, 18, 27, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 24px;
+}
+
+/* Custom Leaflet obsidian theme adjustments & smooth GPU marker motion */
 .leaflet-container {
-  background: #071324 !important;
+  background: #05070a !important;
   font-family: var(--font-sans) !important;
   width: 100% !important;
   height: 100% !important;
 }
 
 .dark-osm-tiles .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(190deg) brightness(88%) contrast(92%) saturate(75%);
+  filter: invert(100%) hue-rotate(205deg) brightness(86%) contrast(94%) saturate(75%);
 }
 
 .leaflet-marker-icon.bus-marker-smooth {
@@ -40,60 +82,58 @@
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #0f203c !important;
-  color: #f1f5f9 !important;
+  background: #0e121b !important;
+  color: #f8fafc !important;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
 }
 
 .leaflet-popup-close-button {
-  color: #94a3b8 !important;
+  color: #9ca3af !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: #112240 !important;
+  background-color: #0e121b !important;
   color: #e2e8f0 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #1a335c !important;
-  color: #00D2C6 !important;
+  background-color: #161d2b !important;
+  color: #60a5fa !important;
 }
 
-/* Pulsing crowd-alert rings on overcrowded stops */
+/* Lightweight GPU-only pulsing crowd-alert rings on overcrowded stops */
 @keyframes crowdPulseRing {
   0% {
-    transform: translate(-50%, -50%) scale(0.7);
+    transform: translate3d(-50%, -50%, 0) scale(0.75);
     opacity: 0.85;
   }
-  70% {
-    transform: translate(-50%, -50%) scale(2.15);
-    opacity: 0;
-  }
   100% {
-    transform: translate(-50%, -50%) scale(2.15);
+    transform: translate3d(-50%, -50%, 0) scale(2.15);
     opacity: 0;
   }
 }
 
 .crowd-pulse-ring {
-  animation: crowdPulseRing 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: crowdPulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes userGpsPulse {
   0% {
-    transform: translate(-50%, -50%) scale(0.8);
+    transform: translate3d(-50%, -50%, 0) scale(0.8);
     opacity: 0.75;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.4);
+    transform: translate3d(-50%, -50%, 0) scale(2.3);
     opacity: 0;
   }
 }
 
 .user-gps-ring {
   animation: userGpsPulse 2.2s ease-out infinite;
+  will-change: transform, opacity;
 }
 
 /* Subtle dark scrollbars */
@@ -103,22 +143,23 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #071324;
+  background: #05070a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e3558;
+  background: #1f2937;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2b4a7a;
+  background: #374151;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .crowd-pulse-ring,
   .user-gps-ring,
-  .leaflet-marker-icon.bus-marker-smooth {
+  .leaflet-marker-icon.bus-marker-smooth,
+  .btn-electric-pill {
     animation: none !important;
     transition: none !important;
   }

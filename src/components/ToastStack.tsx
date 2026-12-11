@@ -21,32 +21,32 @@ export const ToastStack: React.FC = () => {
           ) : toast.tone === 'red' ? (
             <AlertTriangle className="h-4 w-4 shrink-0 text-red-400" />
           ) : (
-            <Info className="h-4 w-4 shrink-0 text-[#00D2C6]" />
+            <Info className="h-4 w-4 shrink-0 text-[#60A5FA]" />
           );
 
         const borderTone =
           toast.tone === 'emerald'
-            ? 'border-emerald-500/35'
+            ? 'border-emerald-400/35'
             : toast.tone === 'amber'
-            ? 'border-amber-500/35'
+            ? 'border-amber-400/35'
             : toast.tone === 'red'
-            ? 'border-red-500/35'
-            : 'border-[#00D2C6]/35';
+            ? 'border-red-400/35'
+            : 'border-blue-400/35';
 
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${borderTone} bg-[#0F203C]/95 p-3.5 shadow-xl backdrop-blur-md transition-all`}
+            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border ${borderTone} bg-[#0E121B]/95 p-3.5 shadow-2xl transition-opacity duration-200`}
           >
             <div className="mt-0.5">{icon}</div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-slate-100">{toast.title}</p>
-              <p className="mt-0.5 text-xs text-slate-300 leading-relaxed">{toast.description}</p>
+              <p className="text-xs font-semibold text-white">{toast.title}</p>
+              <p className="mt-0.5 text-xs text-[#9CA3AF] leading-relaxed">{toast.description}</p>
             </div>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:text-white"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />

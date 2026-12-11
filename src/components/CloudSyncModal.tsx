@@ -98,52 +98,52 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[1050] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-[#112240] p-5 shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+    <div className="fixed inset-0 z-[1050] flex items-center justify-center bg-black/80 p-4">
+      <div className="obsidian-card max-h-[90dvh] w-full max-w-2xl overflow-y-auto p-5 shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
           <div>
             <h2 className="font-display text-lg font-bold text-white">
-              2-Phone Field Test & Cloud Sync Setup
+              2-Phone Field Test & Cloud Sync
             </h2>
-            <p className="text-xs text-slate-400">
-              Synchronize Passenger votes, Conductor GPS, and Depot Dispatches across real devices
+            <p className="text-xs text-[#9CA3AF]">
+              Sync Passenger votes, Conductor GPS, and Depot Dispatches in real time
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-slate-300 hover:text-white"
             aria-label="Close helper modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Sub-tabs */}
-        <div className="mt-4 flex gap-1.5 rounded-xl bg-[#0B192C] p-1">
+        {/* Segmented Sub-tabs */}
+        <div className="mt-4 flex gap-1 rounded-full border border-white/15 bg-[#080B11] p-1">
           <button
             type="button"
             onClick={() => setTab('field_test')}
-            className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-lg text-xs font-semibold transition ${
+            className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-full text-xs font-semibold transition-colors ${
               tab === 'field_test'
-                ? 'bg-[#00D2C6] text-[#071324]'
-                : 'text-slate-300 hover:text-white'
+                ? 'pill-segment-active text-white'
+                : 'text-[#9CA3AF] hover:text-white'
             }`}
           >
             <Smartphone className="h-3.5 w-3.5" />
-            <span>2-Phone Field Test Helper</span>
+            <span>2-Phone Helper</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('cloud_setup')}
-            className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-lg text-xs font-semibold transition ${
+            className={`flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-full text-xs font-semibold transition-colors ${
               tab === 'cloud_setup'
-                ? 'bg-[#00D2C6] text-[#071324]'
-                : 'text-slate-300 hover:text-white'
+                ? 'pill-segment-active text-white'
+                : 'text-[#9CA3AF] hover:text-white'
             }`}
           >
             <Cloud className="h-3.5 w-3.5" />
-            <span>Cloud Sync Setup (Firebase)</span>
+            <span>Firebase Config</span>
           </button>
         </div>
 
@@ -151,10 +151,10 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
           <div className="mt-4 space-y-4">
             {/* Sync Status Banner */}
             <div
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 text-xs ${
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs ${
                 cloudSyncEnabled
-                  ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-200'
-                  : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+                  ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
+                  : 'border-amber-400/35 bg-amber-500/10 text-amber-200'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -172,7 +172,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                   <p className="text-[11px] opacity-80">
                     {cloudSyncEnabled
                       ? `Last cloud sync: ${lastCloudSyncAt ?? 'Connected'} · ${demandVotes.length} active 20m votes`
-                      : 'Configure Firebase Realtime Database in the Cloud Sync Setup tab for 2-phone sync.'}
+                      : 'Configure Firebase Realtime Database in the Firebase Config tab for 2-phone sync.'}
                   </p>
                 </div>
               </div>
@@ -181,7 +181,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTab('cloud_setup')}
-                  className="rounded-lg bg-amber-400 px-3 py-1.5 text-[11px] font-bold text-[#071324] hover:bg-amber-300"
+                  className="rounded-full bg-amber-400 px-3.5 py-1.5 text-[11px] font-bold text-[#05070A] hover:bg-amber-300"
                 >
                   Configure Firebase
                 </button>
@@ -189,9 +189,9 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             </div>
 
             {/* Copy Link for Phone 2 */}
-            <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4">
+            <div className="rounded-2xl border border-white/10 bg-[#080B11] p-4">
               <p className="text-xs font-semibold text-white">Open on Phone 2</p>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
                 Share this URL to Phone 2 to test live Passenger → Conductor → Depot synchronization:
               </p>
               <div className="mt-2.5 flex items-center gap-2">
@@ -199,19 +199,19 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                   type="text"
                   readOnly
                   value={shareUrl}
-                  className="min-h-[40px] flex-1 rounded-lg border border-white/12 bg-[#112240] px-3 font-mono text-xs text-slate-200"
+                  className="min-h-[42px] flex-1 rounded-full border border-white/12 bg-[#0E121B] px-3.5 font-mono text-xs text-slate-200"
                 />
                 <button
                   type="button"
                   onClick={handleCopyUrl}
-                  className="flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#00D2C6] px-3.5 text-xs font-bold text-[#071324] hover:bg-[#19e3d7]"
+                  className="btn-electric-pill flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white"
                 >
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copied ? 'Copied' : 'Copy Link'}</span>
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-[#9CA3AF]">
                   Install as standalone mobile app for outdoor field testing:
                 </span>
                 <PWAInstallButton />
@@ -219,14 +219,14 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             </div>
 
             {/* 200m GPS Geofence Indoor Demo Bypass Toggle */}
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0B192C] p-4">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#080B11] p-4">
               <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#00D2C6]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
                 <div>
                   <p className="text-xs font-semibold text-white">
                     200m GPS Geofence Indoor Demo Bypass
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
                     When OFF, demand votes require being within 200m of the bus stop. Turn ON for
                     indoor evaluation.
                   </p>
@@ -235,9 +235,9 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
               <button
                 type="button"
                 onClick={() => setIndoorDemoBypass(!indoorDemoBypass)}
-                className={`min-h-[38px] shrink-0 rounded-lg px-3.5 text-xs font-bold transition ${
+                className={`min-h-[38px] shrink-0 rounded-full px-4 text-xs font-bold transition-colors ${
                   indoorDemoBypass
-                    ? 'bg-emerald-500 text-[#071324]'
+                    ? 'bg-emerald-400 text-[#05070A]'
                     : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
                 }`}
               >
@@ -246,20 +246,20 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             </div>
 
             {/* Outdoor 2-Phone Test Script */}
-            <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4 text-xs">
-              <p className="font-semibold text-[#00D2C6]">Quick 2-Phone Field Test Guide</p>
+            <div className="rounded-2xl border border-white/10 bg-[#080B11] p-4 text-xs">
+              <p className="font-semibold text-[#60A5FA]">Quick 2-Phone Field Test Guide</p>
               <ol className="mt-2 list-inside list-decimal space-y-1.5 text-slate-300">
                 <li>
-                  <strong>Phone 1 (Passenger):</strong> Tap <em>Use My Live GPS</em>, pick your stop,
+                  <strong>Phone 1 (Passenger):</strong> Tap <em>Use GPS</em>, pick your stop,
                   and tap <em>Submit Demand</em> (auto-expires after 20 min).
                 </li>
                 <li>
                   <strong>Phone 2 (Conductor):</strong> Open <em>Conductor</em> tab (PIN:{' '}
                   <code className="font-mono text-white">1234</code>), select Route 12A, and tap{' '}
-                  <em>Start Live GPS Broadcast</em> or adjust ticket counts.
+                  <em>Broadcast Live Bus GPS</em> or adjust ticket counts.
                 </li>
                 <li>
-                  <strong>Phone 2 (Depot Officer):</strong> Open <em>Depot Portal</em> (
+                  <strong>Phone 2 (Depot Officer):</strong> Open <em>Depot</em> tab (
                   <code className="font-mono text-white">bmtc.depot.official@gmail.com</code>, PIN:{' '}
                   <code className="font-mono text-white">2026</code> or Google Sign-In) and approve
                   Emergency Bus 24C.
@@ -273,9 +273,10 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
           </div>
         ) : (
           <div className="mt-4 space-y-4">
-            <div className="rounded-xl border border-white/10 bg-[#0B192C] p-3.5 text-xs text-slate-300">
+            <div className="rounded-2xl border border-white/10 bg-[#080B11] p-3.5 text-xs text-slate-300">
               Paste your Firebase Web App config JSON below (with Realtime Database enabled) and save
-              to enable live multi-device synchronization. Stored locally in your browser.
+              to override the default <code className="font-mono text-[#60A5FA]">busflowai</code>{' '}
+              cloud project.
             </div>
 
             <div className="space-y-2">
@@ -287,12 +288,12 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                 onChange={(e) => setJsonPaste(e.target.value)}
                 rows={4}
                 placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "https://...-default-rtdb.firebaseio.com", "projectId": "...", ...}'
-                className="w-full rounded-xl border border-white/12 bg-[#071324] p-3 font-mono text-xs text-slate-200 focus:border-[#00D2C6] focus:outline-none"
+                className="w-full rounded-2xl border border-white/10 bg-[#080B11] p-3 font-mono text-xs text-slate-200 placeholder:text-slate-500 focus:border-[#60A5FA] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleJsonApply}
-                className="min-h-[36px] rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10"
+                className="min-h-[38px] rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08]"
               >
                 Parse JSON into Fields
               </button>
@@ -308,7 +309,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                     required
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                    className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -318,7 +319,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                     required
                     value={databaseURL}
                     onChange={(e) => setDatabaseURL(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                    className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -327,7 +328,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                     type="text"
                     value={authDomain}
                     onChange={(e) => setAuthDomain(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                    className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -336,7 +337,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                     type="text"
                     value={projectId}
                     onChange={(e) => setProjectId(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                    className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -345,7 +346,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                     type="text"
                     value={storageBucket}
                     onChange={(e) => setStorageBucket(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                    className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -354,7 +355,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                     type="text"
                     value={messagingSenderId}
                     onChange={(e) => setMessagingSenderId(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                    className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                   />
                 </div>
               </div>
@@ -365,7 +366,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                   type="text"
                   value={appId}
                   onChange={(e) => setAppId(e.target.value)}
-                  className="min-h-[40px] w-full rounded-lg border border-white/12 bg-[#0B192C] px-3 font-mono text-xs text-white focus:border-[#00D2C6] focus:outline-none"
+                  className="min-h-[42px] w-full rounded-2xl border border-white/10 bg-[#080B11] px-3.5 font-mono text-xs text-white focus:border-[#60A5FA] focus:outline-none"
                 />
               </div>
 
@@ -374,7 +375,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                   <button
                     type="button"
                     onClick={clearFirebaseConfig}
-                    className="flex min-h-[42px] items-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 text-xs font-semibold text-red-200 hover:bg-red-500/20"
+                    className="flex min-h-[42px] items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/10 px-4 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>Restore Default Live Config</span>
@@ -385,7 +386,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
 
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-xl bg-[#00D2C6] px-5 text-xs font-bold text-[#071324] hover:bg-[#19e3d7]"
+                  className="btn-electric-pill min-h-[44px] px-5 text-xs"
                 >
                   Save Config & Reload Sync
                 </button>

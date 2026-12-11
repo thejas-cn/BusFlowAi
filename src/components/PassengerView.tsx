@@ -5,13 +5,14 @@ import {
   ArrowRight,
   Bus,
   Calculator,
-  CheckCircle2,
+  Check,
   ChevronDown,
   ChevronUp,
   Clock,
   CloudRain,
   Flame,
   LocateFixed,
+  Lock,
   Minus,
   Navigation,
   Plus,
@@ -21,10 +22,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTransit } from '../context/TransitContext';
-import {
-  evaluateBusesForJourney,
-  getOccupancyPercent,
-} from '../utils/transitMath';
+import { evaluateBusesForJourney, getOccupancyPercent } from '../utils/transitMath';
 import { detectNearestStop, haversineKm } from '../services/liveServices';
 import { BengaluruMap } from './BengaluruMap';
 import { StopCombobox } from './StopCombobox';
@@ -156,7 +154,7 @@ export const PassengerView: React.FC = () => {
     if (!indoorDemoBypass) {
       if (!userGpsLocation) {
         setGeofenceAlert(
-          `200m Geofence Check: Tap "Use My Live GPS" to verify you are within 200m of ${currentStop?.name}, or enable Indoor Demo Bypass below.`
+          `200m Geofence Check: Tap "Use GPS" to verify you are within 200m of ${currentStop?.name}, or enable Indoor Demo Bypass below.`
         );
         return;
       }
@@ -179,38 +177,80 @@ export const PassengerView: React.FC = () => {
 
   const primaryWaitingDemand = currentStop?.waitingDemand ?? 0;
   const isCrowdingExceeded =
-    primary ? primaryWaitingDemand > primary.availableCapacity || primary.availableCapacity === 0 : false;
+    primary
+      ? primaryWaitingDemand > primary.availableCapacity || primary.availableCapacity === 0
+      : false;
 
-  const stepLabels: { id: PassengerStep; label: string }[] = [
-    { id: 1, label: '1. Search' },
-    { id: 2, label: '2. Status' },
-    { id: 3, label: '3. Options' },
-    { id: 4, label: '4. Live Map' },
-  ];
+  const occupancyRatio = primary
+    ? getOccupancyPercent(primary.bus.currentPassengers, primary.bus.capacity) / 100
+    : 0;
+
+  const mapTrackedBusId =
+    step === 4
+      ? activeTrackedBus?.id
+      : step === 3
+      ? alternative?.bus.id
+      : primary?.bus.id;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-10 lg:pt-6">
-      {/* Live Emergency Dispatch Push Notification Banner */}
+    <div className="mx-auto w-full max-w-[440px] px-4 pb-[calc(env(safe-area-inset-bottom)+88px)] pt-3 sm:pt-5 md:pb-12">
+      {/* Sleek Phone-Proportioned Frame Header */}
+      <div className="mb-4">
+        <h1 className="font-display text-[28px] font-bold leading-[1.15] tracking-tight text-white sm:text-[31px]">
+          Predict the Crowd, Catch{' '}
+          <span className="text-[#60A5FA]">Your Ride.</span>
+        </h1>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF]">
+          Signal your Bengaluru stop demand and track real-time BMTC seat space before boarding.
+        </p>
+
+        {/* Reference-style 4-step Minimal Pill Progress Indicator */}
+        <div className="mt-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Journey steps">
+            {([1, 2, 3, 4] as PassengerStep[]).map((s) => {
+              const active = step === s;
+              const titles = ['Search', 'Status', 'Options', 'Live Map'];
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={`Step ${s}: ${titles[s - 1]}`}
+                  onClick={() => setStep(s)}
+                  className="flex min-h-[28px] items-center px-0.5"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-200 ${
+                      active ? 'w-6 bg-blue-500' : 'w-1.5 bg-white/25 hover:bg-white/45'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+          <span className="font-mono text-[11px] font-medium text-[#9CA3AF]">
+            Step {step} of 4 · {['Demand', 'Upcoming Bus', 'Best Option', 'Live Map'][step - 1]}
+          </span>
+        </div>
+      </div>
+
+      {/* Live Emergency Dispatch Push Alert */}
       {emergencyDispatched && emergencyDispatch && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4 flex flex-col justify-between gap-3 rounded-2xl border border-amber-400/45 bg-amber-500/15 p-3.5 backdrop-blur-md sm:flex-row sm:items-center"
-        >
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/25 text-amber-300">
-              <ShieldAlert className="h-5 w-5" />
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-[20px] border border-amber-400/40 bg-[#0E121B]/95 p-3.5">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-400">
+              <ShieldAlert className="h-4 w-4" />
             </div>
-            <div>
-              <p className="text-sm font-semibold text-amber-200">
-                Emergency Bus 24C Dispatched! Arriving at {emergencyDispatch.stopName} in{' '}
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-amber-200">
+                Emergency Bus 24C Dispatched ·{' '}
                 <span className="font-mono tabular-nums">
                   {dispatchedBus?.etaMinutes ?? emergencyDispatch.etaMinutes} min
                 </span>
-                .
               </p>
-              <p className="text-xs text-amber-200/80">
-                Approved by {emergencyDispatch.approvedBy ?? 'Depot Officer'} · Shantinagar Depot relief fleet active
+              <p className="truncate text-[11px] text-[#9CA3AF]">
+                To {emergencyDispatch.stopName} · {emergencyDispatch.approvedBy ?? 'Depot Officer'}
               </p>
             </div>
           </div>
@@ -220,684 +260,561 @@ export const PassengerView: React.FC = () => {
               if (dispatchedBus) setTrackedBusId(dispatchedBus.id);
               setStep(4);
             }}
-            className="min-h-[40px] shrink-0 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-[#071324] transition hover:bg-amber-300"
+            className="min-h-[36px] shrink-0 rounded-full bg-amber-400 px-3.5 text-[11px] font-bold text-[#05070A] transition-transform active:scale-[0.98]"
           >
-            Track Bus 24C
+            Track
           </button>
-        </motion.div>
-      )}
-
-      {/* Weather Advisory Bar if active */}
-      {weather.hazardActive && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-[#112240]/90 px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-amber-300">
-            {weather.mode === 'extreme_heat' || weather.temperatureC >= 39 ? (
-              <Flame className="h-4 w-4 shrink-0" />
-            ) : (
-              <CloudRain className="h-4 w-4 shrink-0" />
-            )}
-            <span className="font-medium">
-              Bengaluru Climate Advisory: {weather.hazardType} ({weather.temperatureC.toFixed(1)}°C)
-            </span>
-          </div>
-          <span className="text-slate-400">Priority relief bus standby enabled</span>
         </div>
       )}
 
-      {/* Step Indicator Strip */}
-      <div className="mb-5 flex items-center justify-between gap-2 overflow-x-auto rounded-xl border border-white/10 bg-[#112240]/75 p-1.5">
-        {stepLabels.map((s) => {
-          const active = step === s.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setStep(s.id)}
-              className={`min-h-[40px] flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                active
-                  ? 'bg-[#00D2C6] text-[#071324] shadow-sm'
-                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
-              }`}
-            >
-              {s.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Compact Climate Hazard Strip */}
+      {weather.hazardActive && (
+        <div className="mb-4 flex items-center justify-between gap-2 rounded-full border border-amber-400/35 bg-[#0E121B]/90 px-3.5 py-2 text-[11px]">
+          <span className="flex items-center gap-1.5 font-medium text-amber-300">
+            {weather.mode === 'extreme_heat' || weather.temperatureC >= 39 ? (
+              <Flame className="h-3.5 w-3.5 shrink-0" />
+            ) : (
+              <CloudRain className="h-3.5 w-3.5 shrink-0" />
+            )}
+            <span>
+              {weather.hazardType} ({weather.temperatureC.toFixed(1)}°C)
+            </span>
+          </span>
+          <span className="text-[#9CA3AF]">Relief active</span>
+        </div>
+      )}
 
-      {/* Responsive 2-column layout: Live Map is always visible on all viewports */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Main 4-step Passenger Flow Column */}
-        <div className={`lg:col-span-5 lg:order-1 ${step === 4 ? 'order-2' : 'order-1'}`}>
-          <AnimatePresence mode="wait">
-            {step === 1 && (
-              <motion.form
-                key="step-1"
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 12 }}
-                transition={{ duration: 0.18 }}
-                onSubmit={handleSubmitDemand}
-                className="rounded-2xl border border-white/10 bg-[#112240]/90 p-5 shadow-xl backdrop-blur-md"
-              >
-                <div className="mb-4">
-                  <p className="text-xs font-medium text-[#00D2C6]">BMTC Smart Boarding</p>
-                  <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
-                    Where are you waiting?
-                  </h1>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Signal your stop demand and check live seat availability before boarding.
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <StopCombobox
-                    label="Current Stop"
-                    stops={stops}
-                    value={currentStopId}
-                    onChange={(id) => {
-                      setCurrentStopId(id);
-                      setGeofenceAlert(null);
-                      if (id === destinationStopId) {
-                        const fallback = stops.find((s) => !s.isDepot && s.id !== id);
-                        if (fallback) setDestinationStopId(fallback.id);
-                      }
-                    }}
-                    rightAction={
-                      <button
-                        type="button"
-                        onClick={handleUseLiveGps}
-                        disabled={locatingGps}
-                        className="flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#00D2C6]/40 bg-[#00D2C6]/10 px-2.5 py-1 text-[11px] font-semibold text-[#00D2C6] transition hover:bg-[#00D2C6]/20 disabled:opacity-60"
-                      >
-                        <LocateFixed className="h-3.5 w-3.5" />
-                        <span>{locatingGps ? 'Locating...' : 'Use My Live GPS'}</span>
-                      </button>
+      {/* Animated Step Content (GPU transform + opacity only) */}
+      <AnimatePresence mode="wait">
+        {step === 1 && (
+          <motion.form
+            key="step-1"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            onSubmit={handleSubmitDemand}
+            className="space-y-4"
+          >
+            <div className="obsidian-card divide-y divide-white/10">
+              <div className="p-4">
+                <StopCombobox
+                  label="Current Stop"
+                  stops={stops}
+                  value={currentStopId}
+                  onChange={(id) => {
+                    setCurrentStopId(id);
+                    setGeofenceAlert(null);
+                    if (id === destinationStopId) {
+                      const fallback = stops.find((s) => !s.isDepot && s.id !== id);
+                      if (fallback) setDestinationStopId(fallback.id);
                     }
-                  />
-
-                  <StopCombobox
-                    label="Destination Stop"
-                    stops={stops}
-                    value={destinationStopId}
-                    excludeStopId={currentStopId}
-                    onChange={setDestinationStopId}
-                  />
-
-                  {/* Group Counter */}
-                  <div>
-                    <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                      Passengers waiting with you
-                    </label>
-                    <div className="flex min-h-[52px] items-center justify-between rounded-xl border border-white/12 bg-[#0B192C] px-3.5 py-2">
-                      <div className="flex items-center gap-2.5 text-sm text-slate-200">
-                        <Users className="h-4 w-4 text-[#00D2C6]" />
-                        <span>Group size</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setGroupSize((g) => Math.max(1, g - 1))}
-                          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/12 bg-[#112240] text-slate-200 transition hover:border-[#00D2C6] hover:text-white"
-                          aria-label="Decrease passenger count"
-                        >
-                          <Minus className="h-4 w-4" />
-                        </button>
-                        <span className="w-8 text-center font-mono text-base font-bold tabular-nums text-white">
-                          {groupSize}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setGroupSize((g) => Math.min(15, g + 1))}
-                          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/12 bg-[#112240] text-slate-200 transition hover:border-[#00D2C6] hover:text-white"
-                          aria-label="Increase passenger count"
-                        >
-                          <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Preferred Route Selector */}
-                  <div>
-                    <label
-                      htmlFor="preferred-route"
-                      className="mb-1.5 block text-xs font-medium text-slate-300"
+                  }}
+                  rightAction={
+                    <button
+                      type="button"
+                      onClick={handleUseLiveGps}
+                      disabled={locatingGps}
+                      className="flex min-h-[32px] items-center gap-1.5 rounded-full border border-blue-400/40 bg-blue-500/15 px-3 py-1 text-[11px] font-semibold text-[#93C5FD] transition-colors hover:bg-blue-500/25 disabled:opacity-60"
                     >
-                      Preferred Route (optional)
-                    </label>
-                    <div className="relative">
-                      <RouteIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <select
-                        id="preferred-route"
-                        value={preferredRoute}
-                        onChange={(e) => setPreferredRoute(e.target.value)}
-                        className="min-h-[48px] w-full appearance-none rounded-xl border border-white/12 bg-[#0B192C] pl-10 pr-9 text-sm text-white focus:border-[#00D2C6] focus:outline-none"
-                      >
-                        <option value="ANY">Any route serving this corridor</option>
-                        {routes.map((r) => (
-                          <option key={r.id} value={r.routeNumber}>
-                            Route {r.routeNumber} — {r.origin} to {r.destination}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    </div>
-                  </div>
+                      <LocateFixed className="h-3 w-3" />
+                      <span>{locatingGps ? 'Locating...' : 'Use GPS'}</span>
+                    </button>
+                  }
+                />
+              </div>
+
+              <div className="p-4">
+                <StopCombobox
+                  label="Destination Stop"
+                  stops={stops}
+                  value={destinationStopId}
+                  excludeStopId={currentStopId}
+                  onChange={setDestinationStopId}
+                />
+              </div>
+
+              {/* Group Counter */}
+              <div className="flex items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="text-xs font-medium text-white">Passengers Waiting</p>
+                  <p className="text-[11px] text-[#9CA3AF]">Counted toward stop queue</p>
                 </div>
-
-                {/* 200m GPS Geofence & 20-min Expiring Vote Status */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B192C]/85 px-3.5 py-2.5 text-[11px]">
-                  <div className="flex flex-wrap items-center gap-2 text-slate-300">
-                    <span
-                      className={`font-semibold ${
-                        isWithinGeofence ? 'text-emerald-400' : 'text-amber-300'
-                      }`}
-                    >
-                      {indoorDemoBypass
-                        ? 'Indoor Demo Bypass ON'
-                        : distanceToStopKm !== null && distanceToStopKm <= GEOFENCE_RADIUS_KM
-                        ? `Within 200m (${Math.round(distanceToStopKm * 1000)}m)`
-                        : distanceToStopKm !== null
-                        ? `GPS ${distanceToStopKm.toFixed(2)} km away (>200m)`
-                        : '200m GPS geofence active'}
-                    </span>
-                    <span className="text-slate-500">·</span>
-                    <span className="font-mono tabular-nums text-slate-300">
-                      +{liveVotesAtStop} live 20m votes
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => {
-                      const next = !indoorDemoBypass;
-                      setIndoorDemoBypass(next);
-                      setGeofenceAlert(null);
-                      pushToast(
-                        next ? 'Indoor Demo Bypass enabled' : '200m GPS Geofence enforced',
-                        next
-                          ? 'Demand voting allowed indoors without standing within 200m.'
-                          : 'Live GPS check within 200m required before voting.',
-                        next ? 'amber' : 'cyan'
-                      );
-                    }}
-                    className={`rounded-md border px-2 py-1 font-semibold transition ${
-                      indoorDemoBypass
-                        ? 'border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
-                        : 'border-white/15 bg-white/5 text-slate-300 hover:text-white'
+                    onClick={() => setGroupSize((g) => Math.max(1, g - 1))}
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-transform hover:border-blue-400/50 active:scale-[0.95]"
+                    aria-label="Decrease passenger count"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="w-7 text-center font-mono text-base font-bold tabular-nums text-white">
+                    {groupSize}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setGroupSize((g) => Math.min(15, g + 1))}
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-transform hover:border-blue-400/50 active:scale-[0.95]"
+                    aria-label="Increase passenger count"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Preferred Route */}
+              <div className="p-4">
+                <label
+                  htmlFor="preferred-route"
+                  className="mb-1.5 block text-xs font-medium text-[#9CA3AF]"
+                >
+                  Preferred BMTC Route
+                </label>
+                <div className="relative">
+                  <RouteIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#60A5FA]" />
+                  <select
+                    id="preferred-route"
+                    value={preferredRoute}
+                    onChange={(e) => setPreferredRoute(e.target.value)}
+                    className="min-h-[48px] w-full appearance-none rounded-2xl border border-white/10 bg-[#080B11] pl-10 pr-9 text-sm text-white focus:border-blue-500 focus:outline-none"
+                  >
+                    <option value="ANY">Any route serving this corridor</option>
+                    {routes.map((r) => (
+                      <option key={r.id} value={r.routeNumber}>
+                        Route {r.routeNumber} — {r.origin} to {r.destination}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+                </div>
+              </div>
+
+              {/* 200m GPS Geofence & 20m TTL Row */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[11px]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`font-semibold ${
+                      isWithinGeofence ? 'text-emerald-400' : 'text-amber-400'
                     }`}
                   >
-                    {indoorDemoBypass ? 'Bypass ON' : 'Indoor Bypass'}
-                  </button>
-                </div>
-
-                {geofenceAlert && (
-                  <div
-                    role="alert"
-                    className="mt-3 rounded-xl border border-amber-500/45 bg-amber-500/12 p-3.5 text-xs text-amber-200"
-                  >
-                    <p className="font-medium leading-relaxed">{geofenceAlert}</p>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={handleUseLiveGps}
-                        className="min-h-[36px] rounded-lg bg-[#00D2C6] px-3 py-1.5 text-[11px] font-bold text-[#071324] hover:bg-[#19e3d7]"
-                      >
-                        Detect Live GPS (200m Check)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIndoorDemoBypass(true);
-                          setGeofenceAlert(null);
-                          pushToast(
-                            'Indoor Demo Bypass enabled',
-                            'You can now submit demand votes from indoors.',
-                            'amber'
-                          );
-                        }}
-                        className="min-h-[36px] rounded-lg border border-amber-400/45 bg-amber-400/15 px-3 py-1.5 text-[11px] font-semibold text-amber-100 hover:bg-amber-400/25"
-                      >
-                        Enable Indoor Demo Bypass
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-4">
-                  <button
-                    type="submit"
-                    className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-5 py-3 text-sm font-bold text-[#071324] shadow-lg shadow-[#00D2C6]/20 transition hover:bg-[#19e3d7] active:scale-[0.99]"
-                  >
-                    <span>Submit Demand</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <p className="mt-2.5 text-center text-xs font-medium text-slate-400">
-                    Votes auto-expire after 20 min.{' '}
-                    <span className="text-slate-200">Voting ≠ a seat.</span>
-                  </p>
-                </div>
-              </motion.form>
-            )}
-
-            {step === 2 && primary && (
-              <motion.div
-                key="step-2"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.18 }}
-                className="space-y-4 rounded-2xl border border-white/10 bg-[#112240]/90 p-5 shadow-xl backdrop-blur-md"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="flex min-h-[38px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Edit stop
-                  </button>
-                  <span className="text-xs text-slate-400">
-                    {currentStop?.name} → {destinationStop?.name}
+                    {indoorDemoBypass
+                      ? 'Indoor Bypass ON'
+                      : distanceToStopKm !== null && distanceToStopKm <= GEOFENCE_RADIUS_KM
+                      ? `Within 200m (${Math.round(distanceToStopKm * 1000)}m)`
+                      : distanceToStopKm !== null
+                      ? `${distanceToStopKm.toFixed(2)} km (>200m)`
+                      : '200m GPS geofence'}
+                  </span>
+                  <span className="text-white/25">·</span>
+                  <span className="font-mono tabular-nums text-[#9CA3AF]">
+                    +{liveVotesAtStop} live 20m votes
                   </span>
                 </div>
-
-                <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-medium text-slate-400">Upcoming BMTC Bus</p>
-                      <div className="mt-1 flex items-baseline gap-2.5">
-                        <span className="font-display text-2xl font-bold text-white">
-                          Route {primary.bus.routeNumber}
-                        </span>
-                        <span className="font-mono text-xs text-slate-400">
-                          {primary.bus.busCode}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="inline-flex items-center gap-1 font-mono text-lg font-bold tabular-nums text-[#00D2C6]">
-                        <Clock className="h-4 w-4" />
-                        {primary.etaMinutes} min
-                      </span>
-                      <p className="text-[11px] text-slate-400">Live ETA</p>
-                    </div>
-                  </div>
-
-                  {/* Animated Occupancy Progress Bar */}
-                  <div className="mt-4">
-                    <div className="mb-1.5 flex items-center justify-between text-xs">
-                      <span className="text-slate-300">
-                        Onboard occupancy ({primary.bus.currentPassengers}/{primary.bus.capacity})
-                      </span>
-                      <span
-                        className={`font-mono font-bold tabular-nums ${
-                          primary.availableCapacity === 0
-                            ? 'text-red-400'
-                            : primary.availableCapacity <= 12
-                            ? 'text-amber-400'
-                            : 'text-emerald-400'
-                        }`}
-                      >
-                        {primary.availableCapacity} seats free
-                      </span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{
-                          width: `${getOccupancyPercent(
-                            primary.bus.currentPassengers,
-                            primary.bus.capacity
-                          )}%`,
-                        }}
-                        transition={{ duration: 0.5, ease: 'easeOut' }}
-                        className={`h-full rounded-full ${
-                          primary.availableCapacity === 0
-                            ? 'bg-red-500'
-                            : primary.availableCapacity <= 12
-                            ? 'bg-amber-500'
-                            : 'bg-emerald-500'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Expandable Formula Breakdown */}
-                  <div className="mt-3 border-t border-white/10 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setFormulaOpen((o) => !o)}
-                      className="flex min-h-[36px] w-full items-center justify-between text-xs font-medium text-[#00D2C6] hover:underline"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <Calculator className="h-3.5 w-3.5" />
-                        How is this calculated?
-                      </span>
-                      {formulaOpen ? (
-                        <ChevronUp className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4" />
-                      )}
-                    </button>
-
-                    {formulaOpen && (
-                      <div className="mt-2.5 rounded-lg border border-white/10 bg-[#112240]/70 p-3 text-xs">
-                        <p className="font-medium text-slate-200">
-                          Estimated Available Capacity at Next Stop = Bus Capacity − Current
-                          Passengers + Expected Passengers Getting Down
-                        </p>
-                        <div className="mt-2.5 grid grid-cols-4 gap-2 text-center font-mono tabular-nums">
-                          <div className="rounded-md bg-[#071324] p-2">
-                            <p className="text-[10px] text-slate-400">Capacity</p>
-                            <p className="text-sm font-bold text-white">{primary.bus.capacity}</p>
-                          </div>
-                          <div className="rounded-md bg-[#071324] p-2">
-                            <p className="text-[10px] text-slate-400">Current</p>
-                            <p className="text-sm font-bold text-amber-300">
-                              −{primary.bus.currentPassengers}
-                            </p>
-                          </div>
-                          <div className="rounded-md bg-[#071324] p-2">
-                            <p className="text-[10px] text-slate-400">Alighting</p>
-                            <p className="text-sm font-bold text-emerald-300">
-                              +{primary.bus.expectedAlighting}
-                            </p>
-                          </div>
-                          <div className="rounded-md bg-[#00D2C6]/15 p-2">
-                            <p className="text-[10px] text-[#00D2C6]">Available</p>
-                            <p className="text-sm font-bold text-[#00D2C6]">
-                              {primary.availableCapacity}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="mt-2 text-[11px] text-slate-400">
-                          Stop demand votes ({primaryWaitingDemand} waiting) measure queue pressure
-                          only · Voting ≠ a seat.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Live Queue Demand vs Available Seats */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B192C]/80 px-4 py-3 text-xs">
-                  <span className="text-slate-300">
-                    Waiting demand at {currentStop?.name}
-                  </span>
-                  <span className="font-mono font-bold tabular-nums text-white">
-                    {primaryWaitingDemand} waiting ({liveVotesAtStop} live 20m) · Voting ≠ a seat
-                  </span>
-                </div>
-
-                {isCrowdingExceeded ? (
-                  <div className="rounded-xl border border-red-500/40 bg-red-500/12 p-4">
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
-                      <div>
-                        <p className="text-sm font-semibold text-red-200">
-                          High crowding — This bus cannot accommodate all waiting passengers
-                        </p>
-                        <p className="mt-1 text-xs text-red-200/80">
-                          {primaryWaitingDemand} waiting passengers vs{' '}
-                          <span className="font-mono font-semibold tabular-nums">
-                            {primary.availableCapacity}
-                          </span>{' '}
-                          estimated seats free on Route {primary.bus.routeNumber}.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                      <button
-                        type="button"
-                        onClick={() => setStep(3)}
-                        className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-400"
-                      >
-                        <span>See alternatives</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTrackedBusId(primary.bus.id);
-                          setStep(4);
-                        }}
-                        className="min-h-[46px] rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
-                      >
-                        Track {primary.bus.routeNumber}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4">
-                    <div className="flex items-center gap-2.5 text-emerald-300">
-                      <CheckCircle2 className="h-5 w-5 shrink-0" />
-                      <p className="text-sm font-semibold">
-                        Comfortable boarding available on Route {primary.bus.routeNumber}
-                      </p>
-                    </div>
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTrackedBusId(primary.bus.id);
-                          setStep(4);
-                        }}
-                        className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-4 py-2.5 text-xs font-bold text-[#071324]"
-                      >
-                        <Navigation className="h-4 w-4" />
-                        Track Bus {primary.bus.routeNumber}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {step === 3 && (
-              <motion.div
-                key="step-3"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.18 }}
-                className="space-y-4 rounded-2xl border border-white/10 bg-[#112240]/90 p-5 shadow-xl backdrop-blur-md"
-              >
-                <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="flex min-h-[38px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Back to status
-                  </button>
-                  <span className="text-xs font-medium text-emerald-400">Better option found</span>
-                </div>
-
-                {/* Dimmed Summary of Full Primary Bus */}
-                {primary && (
-                  <div className="rounded-xl border border-white/10 bg-[#0B192C]/60 p-3.5 opacity-70">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-300">
-                        Route {primary.bus.routeNumber} (Crowded)
-                      </span>
-                      <span className="font-mono text-red-400">
-                        {primary.availableCapacity} seats free · {primary.etaMinutes} min
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      {primaryWaitingDemand} passengers waiting · Likely full before boarding
-                    </p>
-                  </div>
-                )}
-
-                {/* Highlighted Green-Bordered Best Alternative Card */}
-                {alternative ? (
-                  <div className="rounded-2xl border-2 border-emerald-500/70 bg-emerald-500/10 p-4 shadow-lg">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wide text-emerald-400">
-                        Best alternative
-                      </span>
-                      <span className="font-mono text-xs text-slate-300">
-                        {alternative.bus.busCode}
-                      </span>
-                    </div>
-
-                    <div className="mt-2 flex items-baseline justify-between gap-3">
-                      <div>
-                        <h2 className="font-display text-2xl font-bold text-white">
-                          Bus {alternative.bus.routeNumber}
-                        </h2>
-                        <p className="text-xs text-slate-300">{alternative.route.name}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-mono text-xl font-bold tabular-nums text-emerald-300">
-                          {alternative.etaMinutes} min ETA
-                        </p>
-                        <p className="font-mono text-xs font-semibold tabular-nums text-white">
-                          {alternative.availableCapacity} seats free
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-500/20 pt-3">
-                      <span className="text-xs text-slate-200">
-                        Crowd level:{' '}
-                        <strong className="text-emerald-300">{alternative.crowdLevel}</strong>
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                        <span className="rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-emerald-200">
-                          Space
-                        </span>
-                        <span className="rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-emerald-200">
-                          Nearby
-                        </span>
-                        <span className="rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-emerald-200">
-                          Same direction
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTrackedBusId(alternative.bus.id);
-                        setStep(4);
-                      }}
-                      className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#00D2C6] px-5 py-3 text-sm font-bold text-[#071324] shadow-lg shadow-[#00D2C6]/20 transition hover:bg-[#19e3d7]"
-                    >
-                      <Navigation className="h-4 w-4" />
-                      <span>Track Bus</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4 text-xs text-slate-300">
-                    All regular routes are currently full. Watch the live map for Depot relief
-                    dispatches.
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {step === 4 && (
-              <motion.div
-                key="step-4"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.18 }}
-                className="space-y-4 rounded-2xl border border-white/10 bg-[#112240]/90 p-5 shadow-xl backdrop-blur-md"
-              >
-                <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(3)}
-                    className="flex min-h-[38px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Options
-                  </button>
-                  <span className="text-xs font-semibold text-[#00D2C6]">Live GPS Tracking</span>
-                </div>
-
-                {/* Traffic Delay Alert Card */}
-                {relevantTrafficDelay && (
-                  <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/12 p-3.5">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                    <div className="text-xs">
-                      <p className="font-semibold text-amber-200">
-                        Traffic delay ahead · ETA updated (+{relevantTrafficDelay.delayMinutes}{' '}
-                        min)
-                      </p>
-                      <p className="mt-0.5 text-amber-200/80">{relevantTrafficDelay.reason}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Bottom Sheet Live Telemetry Summary */}
-                {activeTrackedBus && (
-                  <div className="rounded-xl border border-white/10 bg-[#0B192C] p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00D2C6]/15 text-[#00D2C6]">
-                          <Bus className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <p className="font-display text-lg font-bold text-white">
-                            Route {activeTrackedBus.routeNumber}
-                          </p>
-                          <p className="font-mono text-[11px] text-slate-400">
-                            {activeTrackedBus.busCode}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-mono text-xl font-bold tabular-nums text-[#00D2C6]">
-                          {activeTrackedBus.etaMinutes} min
-                        </p>
-                        <p className="font-mono text-xs font-semibold tabular-nums text-emerald-400">
-                          {Math.max(
-                            0,
-                            activeTrackedBus.capacity -
-                              activeTrackedBus.currentPassengers +
-                              activeTrackedBus.expectedAlighting
-                          )}{' '}
-                          seats free
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-slate-400">
-                      <span>Boarding at {currentStop?.name}</span>
-                      <span>Voting ≠ a seat</span>
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Unified Live Interactive Bengaluru Map (Always visible on Mobile, Tablet, and Desktop) */}
-        <div className={`lg:col-span-7 lg:order-2 ${step === 4 ? 'order-1' : 'order-2'}`}>
-          <div className="rounded-2xl border border-white/10 bg-[#112240]/80 p-4 shadow-xl">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-display text-base font-semibold text-white">
-                  Bengaluru Live Transit Corridor Map
-                </h2>
-                <p className="text-xs text-slate-400">
-                  {currentStop?.name} to {destinationStop?.name} · Real-time bus telemetry every 2s
-                </p>
-              </div>
-              <div className="text-right font-mono text-xs text-slate-300">
-                <span>{weather.conditionLabel}</span> ·{' '}
-                <span className="tabular-nums">{weather.temperatureC.toFixed(1)}°C</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !indoorDemoBypass;
+                    setIndoorDemoBypass(next);
+                    setGeofenceAlert(null);
+                    pushToast(
+                      next ? 'Indoor Demo Bypass enabled' : '200m GPS Geofence enforced',
+                      next
+                        ? 'Demand voting allowed indoors without standing within 200m.'
+                        : 'Live GPS check within 200m required before voting.',
+                      next ? 'amber' : 'cyan'
+                    );
+                  }}
+                  className={`min-h-[30px] rounded-full border px-2.5 py-1 font-semibold transition-colors ${
+                    indoorDemoBypass
+                      ? 'border-amber-400/45 bg-amber-400/15 text-amber-200'
+                      : 'border-white/15 bg-white/5 text-[#9CA3AF] hover:text-white'
+                  }`}
+                >
+                  {indoorDemoBypass ? 'Bypass ON' : 'Indoor Bypass'}
+                </button>
               </div>
             </div>
 
+            {geofenceAlert && (
+              <div
+                role="alert"
+                className="rounded-[20px] border border-amber-400/40 bg-[#0E121B]/95 p-4 text-xs text-amber-200"
+              >
+                <p className="font-medium leading-relaxed">{geofenceAlert}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleUseLiveGps}
+                    className="btn-electric-pill min-h-[40px] rounded-full px-4 text-xs font-semibold text-white"
+                  >
+                    Detect Live GPS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIndoorDemoBypass(true);
+                      setGeofenceAlert(null);
+                      pushToast(
+                        'Indoor Demo Bypass enabled',
+                        'You can now submit demand votes from indoors.',
+                        'amber'
+                      );
+                    }}
+                    className="min-h-[40px] rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white hover:bg-white/10"
+                  >
+                    Enable Indoor Bypass
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div>
+              <button
+                type="submit"
+                className="btn-electric-pill flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white"
+              >
+                <span>Submit Demand</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <p className="mt-2.5 text-center text-[11px] text-[#9CA3AF]">
+                Demand votes auto-expire in 20 min ·{' '}
+                <span className="text-slate-200">Voting ≠ a seat</span>
+              </p>
+            </div>
+          </motion.form>
+        )}
+
+        {step === 2 && primary && (
+          <motion.div
+            key="step-2"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-4"
+          >
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-slate-200 hover:bg-white/10"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Edit stop</span>
+              </button>
+              <span className="truncate pl-2 text-[#9CA3AF]">
+                {currentStop?.name} → {destinationStop?.name}
+              </span>
+            </div>
+
+            {/* Divided Status Card */}
+            <div className="obsidian-card divide-y divide-white/10">
+              {/* Row 1: Upcoming Bus & ETA */}
+              <div className="flex items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="text-[11px] font-medium text-[#60A5FA]">Upcoming BMTC Bus</p>
+                  <div className="mt-0.5 flex items-baseline gap-2">
+                    <span className="font-display text-2xl font-bold text-white">
+                      Route {primary.bus.routeNumber}
+                    </span>
+                    <span className="font-mono text-xs text-[#9CA3AF]">
+                      {primary.bus.busCode}
+                    </span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="inline-flex items-center gap-1 font-mono text-xl font-bold tabular-nums text-[#60A5FA]">
+                    <Clock className="h-4 w-4" />
+                    {primary.etaMinutes} min
+                  </span>
+                  <p className="text-[11px] text-[#9CA3AF]">Live ETA</p>
+                </div>
+              </div>
+
+              {/* Row 2: GPU scaleX Occupancy Bar */}
+              <div className="p-4">
+                <div className="mb-2 flex items-center justify-between text-xs">
+                  <span className="text-[#9CA3AF]">
+                    Onboard ({primary.bus.currentPassengers}/{primary.bus.capacity})
+                  </span>
+                  <span
+                    className={`font-mono font-bold tabular-nums ${
+                      primary.availableCapacity === 0
+                        ? 'text-red-400'
+                        : primary.availableCapacity <= 12
+                        ? 'text-amber-400'
+                        : 'text-emerald-400'
+                    }`}
+                  >
+                    {primary.availableCapacity} seats free
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-out ${
+                      primary.availableCapacity === 0
+                        ? 'bg-red-400'
+                        : primary.availableCapacity <= 12
+                        ? 'bg-amber-400'
+                        : 'bg-emerald-400'
+                    }`}
+                    style={{ transform: `scaleX(${Math.min(1, Math.max(0.03, occupancyRatio))})` }}
+                  />
+                </div>
+              </div>
+
+              {/* Row 3: Collapsible Formula Breakdown */}
+              <div className="p-4">
+                <button
+                  type="button"
+                  onClick={() => setFormulaOpen((o) => !o)}
+                  className="flex min-h-[36px] w-full items-center justify-between text-xs font-medium text-[#60A5FA]"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Calculator className="h-3.5 w-3.5" />
+                    <span>Capacity Formula Breakdown</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
+                    {primary.bus.capacity} − {primary.bus.currentPassengers} +{' '}
+                    {primary.bus.expectedAlighting} = {primary.availableCapacity}
+                    {formulaOpen ? (
+                      <ChevronUp className="h-4 w-4 text-[#9CA3AF]" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-[#9CA3AF]" />
+                    )}
+                  </span>
+                </button>
+
+                {formulaOpen && (
+                  <div className="mt-3 grid grid-cols-4 gap-2 text-center font-mono tabular-nums">
+                    <div className="rounded-xl bg-[#080B11] p-2">
+                      <p className="text-[10px] text-[#9CA3AF]">Capacity</p>
+                      <p className="text-sm font-bold text-white">{primary.bus.capacity}</p>
+                    </div>
+                    <div className="rounded-xl bg-[#080B11] p-2">
+                      <p className="text-[10px] text-[#9CA3AF]">Current</p>
+                      <p className="text-sm font-bold text-amber-300">
+                        −{primary.bus.currentPassengers}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-[#080B11] p-2">
+                      <p className="text-[10px] text-[#9CA3AF]">Alighting</p>
+                      <p className="text-sm font-bold text-emerald-300">
+                        +{primary.bus.expectedAlighting}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-blue-500/15 p-2">
+                      <p className="text-[10px] text-[#93C5FD]">Available</p>
+                      <p className="text-sm font-bold text-[#60A5FA]">
+                        {primary.availableCapacity}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Row 4: Stop Queue Pressure */}
+              <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
+                <span className="text-[#9CA3AF]">Queue at {currentStop?.name}</span>
+                <span className="font-mono font-semibold tabular-nums text-white">
+                  {primaryWaitingDemand} waiting ({liveVotesAtStop} live 20m) · Voting ≠ a seat
+                </span>
+              </div>
+            </div>
+
+            {/* Crowding Alert or Comfortable Boarding CTA */}
+            {isCrowdingExceeded ? (
+              <div className="rounded-[24px] border border-red-400/35 bg-red-500/10 p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+                  <div>
+                    <p className="text-sm font-semibold text-red-200">
+                      High crowding — bus cannot fit waiting queue
+                    </p>
+                    <p className="mt-1 text-xs text-red-200/80">
+                      {primaryWaitingDemand} waiting vs {primary.availableCapacity} free seats on
+                      Route {primary.bus.routeNumber}.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="btn-electric-pill flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white"
+                  >
+                    <span>See Alternatives</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTrackedBusId(primary.bus.id);
+                      setStep(4);
+                    }}
+                    className="min-h-[44px] w-full rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 hover:bg-white/10"
+                  >
+                    Track Route {primary.bus.routeNumber} Anyway
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-[24px] border border-emerald-400/35 bg-emerald-500/10 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-emerald-300">
+                    Comfortable boarding on Route {primary.bus.routeNumber}
+                  </p>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#05070A]">
+                    <Check className="h-3.5 w-3.5 stroke-[3]" />
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTrackedBusId(primary.bus.id);
+                    setStep(4);
+                  }}
+                  className="btn-electric-pill mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white"
+                >
+                  <Navigation className="h-4 w-4" />
+                  <span>Track Bus {primary.bus.routeNumber}</span>
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {step === 3 && (
+          <motion.div
+            key="step-3"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-4"
+          >
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-slate-200 hover:bg-white/10"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back</span>
+              </button>
+              <span className="font-semibold text-emerald-400">Better Route Matched</span>
+            </div>
+
+            {/* Zentra-style Divided Comparison List Card */}
+            <div className="obsidian-card divide-y divide-white/10">
+              {/* Row 1: Primary Crowded Bus (Locked/Warning icon) */}
+              {primary && (
+                <div className="flex items-center justify-between gap-3 p-4 opacity-70">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-200">
+                      Route {primary.bus.routeNumber} · {primary.bus.busCode}
+                    </p>
+                    <p className="mt-0.5 text-xs text-red-300">
+                      {primary.availableCapacity} seats free · {primary.etaMinutes} min · Crowded
+                    </p>
+                  </div>
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 text-[#9CA3AF]"
+                    aria-label="Crowded route"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              )}
+
+              {/* Row 2: Best Alternative Bus (Crisp white check circle) */}
+              {alternative ? (
+                <>
+                  <div className="flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#60A5FA]">
+                          Best Match
+                        </span>
+                        <span className="font-mono text-[11px] text-[#9CA3AF]">
+                          {alternative.bus.busCode}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 font-display text-xl font-bold text-white">
+                        Bus {alternative.bus.routeNumber} · {alternative.availableCapacity} free
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#9CA3AF]">{alternative.route.name}</p>
+                    </div>
+                    <span
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#05070A]"
+                      aria-label="Recommended bus"
+                    >
+                      <Check className="h-4 w-4 stroke-[3]" />
+                    </span>
+                  </div>
+
+                  {/* Row 3: Telemetry guarantees with crisp checkmarks */}
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                    <div>
+                      <p className="font-semibold text-white">
+                        {alternative.etaMinutes} min ETA · Same corridor
+                      </p>
+                      <p className="text-[11px] text-[#9CA3AF]">
+                        Verified seat availability · {alternative.crowdLevel} crowd
+                      </p>
+                    </div>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#05070A]">
+                      <Check className="h-3.5 w-3.5 stroke-[3]" />
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="p-4 text-xs text-[#9CA3AF]">
+                  Regular buses are near capacity. Watch the live map for Depot relief dispatch
+                  (Bus 24C).
+                </div>
+              )}
+            </div>
+
+            {alternative && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTrackedBusId(alternative.bus.id);
+                  setStep(4);
+                }}
+                className="btn-electric-pill flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white"
+              >
+                <Navigation className="h-4 w-4" />
+                <span>Track Bus {alternative.bus.routeNumber}</span>
+              </button>
+            )}
+          </motion.div>
+        )}
+
+        {step === 4 && (
+          <motion.div
+            key="step-4"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-4"
+          >
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 text-slate-200 hover:bg-white/10"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Options</span>
+              </button>
+              <span className="font-semibold text-[#60A5FA]">Live GPS Corridor</span>
+            </div>
+
+            {/* Interactive Leaflet Map (~55% viewport height) */}
             <BengaluruMap
               mode="passenger"
               stops={stops}
@@ -908,52 +825,129 @@ export const PassengerView: React.FC = () => {
               trafficDelays={trafficDelays}
               focusStopId={currentStopId}
               destinationStopId={destinationStopId}
-              trackedBusId={
-                step === 4
-                  ? activeTrackedBus?.id
-                  : step === 3
-                  ? alternative?.bus.id
-                  : primary?.bus.id
-              }
+              trackedBusId={mapTrackedBusId}
               userGpsLocation={userGpsLocation}
               activeDispatch={emergencyDispatch}
               onSelectStop={(id) => setCurrentStopId(id)}
-              heightClass="h-[360px] sm:h-[420px] lg:h-[490px]"
+              heightClass="h-[340px] sm:h-[400px]"
+              resizeTrigger={step}
             />
 
-            {relevantTrafficDelay && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs">
-                <span className="flex items-center gap-2 font-medium text-amber-200">
-                  <AlertTriangle className="h-4 w-4 text-amber-400" />
-                  Traffic delay ahead · ETA updated (+{relevantTrafficDelay.delayMinutes} min)
-                </span>
-                <span className="text-amber-200/75">{relevantTrafficDelay.reason}</span>
+            {/* Obsidian Bottom Telemetry Sheet */}
+            {activeTrackedBus && (
+              <div className="obsidian-card divide-y divide-white/10">
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-blue-400/30 bg-blue-500/15 text-[#60A5FA]">
+                      <Bus className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="font-display text-lg font-bold text-white">
+                        Route {activeTrackedBus.routeNumber}
+                      </p>
+                      <p className="font-mono text-[11px] text-[#9CA3AF]">
+                        {activeTrackedBus.busCode}
+                        {activeTrackedBus.liveGpsActive ? ' · LIVE PHONE GPS' : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-xl font-bold tabular-nums text-[#60A5FA]">
+                      {activeTrackedBus.etaMinutes} min
+                    </p>
+                    <p className="font-mono text-xs font-semibold tabular-nums text-emerald-400">
+                      {Math.max(
+                        0,
+                        activeTrackedBus.capacity -
+                          activeTrackedBus.currentPassengers +
+                          activeTrackedBus.expectedAlighting
+                      )}{' '}
+                      seats free
+                    </p>
+                  </div>
+                </div>
+
+                {relevantTrafficDelay && (
+                  <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
+                    <span className="flex items-center gap-2 font-medium text-amber-300">
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                      Delay ahead (+{relevantTrafficDelay.delayMinutes} min)
+                    </span>
+                    <span className="truncate text-[#9CA3AF]">{relevantTrafficDelay.reason}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between px-4 py-3 text-xs text-[#9CA3AF]">
+                  <span>Boarding at {currentStop?.name}</span>
+                  <span>Voting ≠ a seat</span>
+                </div>
               </div>
             )}
-          </div>
-        </div>
-      </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Mobile Sticky Bottom Step Bar (<= 15% viewport height) */}
+      {/* Always-Visible Compact Bengaluru Live Map Preview during Steps 1-3 */}
+      {step !== 4 && (
+        <div className="mt-5 obsidian-card p-3.5">
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-white">
+                Bengaluru Live Corridor Map
+              </h2>
+              <p className="text-[11px] text-[#9CA3AF]">
+                {currentStop?.name} → {destinationStop?.name}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep(4)}
+              className="min-h-[32px] rounded-full border border-white/15 bg-white/5 px-3 text-[11px] font-semibold text-[#93C5FD] hover:bg-white/10"
+            >
+              Expand
+            </button>
+          </div>
+
+          <BengaluruMap
+            mode="passenger"
+            stops={stops}
+            stopsById={stopsById}
+            routes={routes}
+            routesById={routesById}
+            buses={buses}
+            trafficDelays={trafficDelays}
+            focusStopId={currentStopId}
+            destinationStopId={destinationStopId}
+            trackedBusId={mapTrackedBusId}
+            userGpsLocation={userGpsLocation}
+            activeDispatch={emergencyDispatch}
+            onSelectStop={(id) => setCurrentStopId(id)}
+            heightClass="h-[340px]"
+            resizeTrigger={step}
+          />
+        </div>
+      )}
+
+      {/* Mobile Sticky Bottom Navigation Bar (44px+ touch targets, safe area aware) */}
       <nav
         aria-label="Passenger journey steps"
-        className="fixed bottom-0 left-0 right-0 z-[800] grid h-16 grid-cols-4 border-t border-white/10 bg-[#071324]/95 px-2 backdrop-blur-md lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-[800] grid h-16 grid-cols-4 border-t border-white/10 bg-[#05070A]/95 px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <button
           type="button"
           onClick={() => setStep(1)}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            step === 1 ? 'text-[#00D2C6]' : 'text-slate-400'
+          className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+            step === 1 ? 'text-[#60A5FA]' : 'text-[#9CA3AF]'
           }`}
         >
-          <MapPinIcon active={step === 1} />
+          <LocateFixed className="h-4 w-4" />
           <span>Search</span>
         </button>
         <button
           type="button"
           onClick={() => setStep(2)}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            step === 2 ? 'text-[#00D2C6]' : 'text-slate-400'
+          className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+            step === 2 ? 'text-[#60A5FA]' : 'text-[#9CA3AF]'
           }`}
         >
           <Bus className="h-4 w-4" />
@@ -962,18 +956,18 @@ export const PassengerView: React.FC = () => {
         <button
           type="button"
           onClick={() => setStep(3)}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            step === 3 ? 'text-[#00D2C6]' : 'text-slate-400'
+          className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+            step === 3 ? 'text-[#60A5FA]' : 'text-[#9CA3AF]'
           }`}
         >
-          <RouteIcon className="h-4 w-4" />
+          <Users className="h-4 w-4" />
           <span>Options</span>
         </button>
         <button
           type="button"
           onClick={() => setStep(4)}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-            step === 4 ? 'text-[#00D2C6]' : 'text-slate-400'
+          className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+            step === 4 ? 'text-[#60A5FA]' : 'text-[#9CA3AF]'
           }`}
         >
           <Navigation className="h-4 w-4" />
@@ -983,7 +977,3 @@ export const PassengerView: React.FC = () => {
     </div>
   );
 };
-
-function MapPinIcon({ active }: { active: boolean }) {
-  return <LocateFixed className={`h-4 w-4 ${active ? 'text-[#00D2C6]' : 'text-slate-400'}`} />;
-}
